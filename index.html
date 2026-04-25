@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechSupport L1 — 60-Day Learning Plan</title>
+  <link rel="stylesheet" href="assets/css/global.css" />
+  <style>
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: 80px 24px 60px;
+      overflow: hidden;
+    }
+    .hero-grid-bg {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(99,179,237,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,179,237,0.05) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse 80% 60% at 50% 50%, black 30%, transparent 80%);
+    }
+    .hero-glow {
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(99,179,237,0.08) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .hero-eyebrow span { color: var(--text-muted); }
+    .terminal-line {
+      width: 40px; height: 1px;
+      background: var(--cyan);
+    }
+    .hero h1 {
+      font-size: clamp(2.8rem, 6vw, 5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      margin-bottom: 24px;
+    }
+    .hero h1 .line-accent { color: var(--cyan); }
+    .hero h1 .line-dim { color: var(--text-muted); font-weight: 400; }
+    .hero-sub {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 40px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 60px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border-dim);
+    }
+    .stat {
+      text-align: center;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+    }
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* ─── OVERALL PROGRESS STRIP ─── */
+    .progress-strip {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      position: sticky;
+      top: 60px;
+      z-index: 90;
+      backdrop-filter: blur(8px);
+      background: rgba(17, 24, 39, 0.9);
+    }
+    .progress-strip .label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+    .progress-strip .pct {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--cyan);
+      white-space: nowrap;
+    }
+
+    /* ─── AGENT ROSTER ─── */
+    .agents-section {
+      padding: 80px 0 60px;
+    }
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 32px;
+    }
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition);
+    }
+    .agent-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+    }
+    .agent-card.atlas::before { background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+    .agent-card.nova::before { background: var(--violet); }
+    .agent-card.echo::before { background: var(--cyan); }
+    .agent-card.swift::before { background: var(--green); }
+    .agent-card.sentinel::before { background: var(--red); }
+    .agent-card.veridict::before { background: var(--amber); }
+    .agent-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-med);
+    }
+    .agent-icon {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+    .agent-name {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .agent-role {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ─── PHASE CARDS ─── */
+    .phases-section {
+      padding: 60px 0 100px;
+    }
+    .phase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+    .phase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      transition: var(--transition-slow);
+      display: flex;
+      flex-direction: column;
+    }
+    .phase-card:hover {
+      border-color: var(--border-bright);
+      box-shadow: var(--shadow-glow-cyan), var(--shadow-elevated);
+      transform: translateY(-4px);
+    }
+    .phase-number {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .phase-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .phase-desc {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 20px;
+    }
+    .phase-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .phase-progress-bar {
+      margin-top: auto;
+    }
+    .phase-progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .phase-card .phase-tag {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--border-dim);
+      line-height: 1;
+    }
+    .phase-subphases {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .subphase-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-surface);
+      transition: var(--transition);
+      text-decoration: none;
+    }
+    .subphase-link:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      background: var(--cyan-glow);
+    }
+    .subphase-link .arrow { margin-left: auto; opacity: 0.5; }
+
+    /* ─── FOOTER ─── */
+    footer {
+      border-top: 1px solid var(--border-dim);
+      padding: 32px 24px;
+      text-align: center;
+    }
+    footer p {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+    footer .agents-credit {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body data-phase-id="dashboard">
+
+  <!-- ─── NAV ─── -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <div class="dot"></div>
+      TECHSUPPORT::L1
+    </div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">⌂ Dashboard</a></li>
+      <li><a href="phase-1/1.1-lab-setup/index.html">Phase 1.1</a></li>
+      <li><a href="phase-1/1.2-networking/index.html">Phase 1.2</a></li>
+    </ul>
+    <button class="btn btn-ghost" style="font-size:0.7rem;" onclick="ATLAS.resetAll()">↺ Reset</button>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="hero">
+    <div class="hero-grid-bg"></div>
+    <div class="hero-glow"></div>
+
+    <div style="position:relative; z-index:1;">
+      <div class="hero-eyebrow animate-in">
+        <div class="terminal-line"></div>
+        ATLAS ORCHESTRATED
+        <span>//</span>
+        60-DAY PROGRAM
+        <div class="terminal-line"></div>
+      </div>
+
+      <h1 class="animate-in-delay-1">
+        Become a<br>
+        <span class="line-accent">Level 1 Tech</span><br>
+        <span class="line-dim">Support Specialist</span>
+      </h1>
+
+      <p class="hero-sub animate-in-delay-2">
+        A structured, agent-guided curriculum covering Active Directory, DHCP, DNS,
+        PowerShell, and Python — built for 2 hours a day, every day.
+      </p>
+
+      <div class="hero-actions animate-in-delay-3">
+        <a href="phase-1/1.1-lab-setup/index.html" class="btn btn-primary">
+          ▶ Begin Phase 1.1
+        </a>
+        <a href="#phases" class="btn btn-ghost">
+          ≡ View All Phases
+        </a>
+      </div>
+
+      <div class="hero-stats animate-in-delay-4">
+        <div class="stat">
+          <span class="stat-num" id="stat-days">60</span>
+          <span class="stat-label">Days</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-phases">7</span>
+          <span class="stat-label">Phases</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-hrs">120</span>
+          <span class="stat-label">Hours</span>
+        </div>
+        <div class="stat">
+          <span class="stat-num" id="stat-topics">4</span>
+          <span class="stat-label">Core Topics</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── OVERALL PROGRESS ─── -->
+  <div class="progress-strip" id="progress-strip">
+    <span class="label">Overall Progress</span>
+    <div class="progress-bar" style="flex:1;" data-progress-bar="overall" data-total="0">
+      <div class="progress-fill" style="width:0%" id="overall-fill"></div>
+    </div>
+    <span class="pct" id="overall-pct">0%</span>
+  </div>
+
+  <!-- ─── AGENT ROSTER ─── -->
+  <section class="agents-section">
+    <div class="container">
+      <div class="section-eyebrow">Agent Roster</div>
+      <h2 style="font-size:1.8rem; margin-bottom:8px;">Your AI Team</h2>
+      <p style="color:var(--text-secondary); font-size:0.9rem;">Six specialized agents collaborate to deliver an accurate, polished, and bug-free learning experience.</p>
+
+      <div class="agents-grid">
+        <div class="agent-card atlas animate-in-delay-1">
+          <div class="agent-icon">🛸</div>
+          <div class="agent-name" style="color:var(--cyan);">ATLAS</div>
+          <div class="agent-role">Overarching Orchestrator — coordinates all agents, ensures cohesion and progression</div>
+        </div>
+        <div class="agent-card nova animate-in-delay-1">
+          <div class="agent-icon">🎨</div>
+          <div class="agent-name" style="color:var(--violet);">NOVA</div>
+          <div class="agent-role">UI Design — visual hierarchy, typography, layout, and aesthetic consistency</div>
+        </div>
+        <div class="agent-card echo animate-in-delay-2">
+          <div class="agent-icon">🔁</div>
+          <div class="agent-name" style="color:var(--cyan);">ECHO</div>
+          <div class="agent-role">UX Agent — navigation flow, learner interaction, progress tracking experience</div>
+        </div>
+        <div class="agent-card swift animate-in-delay-2">
+          <div class="agent-icon">⚡</div>
+          <div class="agent-name" style="color:var(--green);">SWIFT</div>
+          <div class="agent-role">Performance — optimized scripts, fast page loads, efficient exercise code</div>
+        </div>
+        <div class="agent-card sentinel animate-in-delay-3">
+          <div class="agent-icon">🛡️</div>
+          <div class="agent-name" style="color:var(--red);">SENTINEL</div>
+          <div class="agent-role">Bug Detection — runtime error guards, script validation, exercise correctness</div>
+        </div>
+        <div class="agent-card veridict animate-in-delay-3">
+          <div class="agent-icon">✅</div>
+          <div class="agent-name" style="color:var(--amber);">VERIDICT</div>
+          <div class="agent-role">Information Accuracy — validates all technical content against real-world standards</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ─── PHASES ─── -->
+  <section class="phases-section" id="phases">
+    <div class="container">
+      <div class="section-eyebrow">Curriculum</div>
+      <h2 style="font-size:1.8rem; margin-bottom:8px;">All Phases</h2>
+      <p style="color:var(--text-secondary); font-size:0.9rem; margin-bottom:0;">60 days. 7 phases. Each phase builds on the last — complete them in order.</p>
+
+      <div class="phase-grid">
+
+        <!-- PHASE 1 -->
+        <div class="phase-card">
+          <div class="phase-tag">1</div>
+          <div class="phase-number">Phase 1.0 · Days 1–6</div>
+          <div class="phase-title">Foundations & Environment</div>
+          <div class="phase-desc">Set up your virtualized lab environment and master the networking fundamentals every Level 1 tech needs before touching any server.</div>
+          <div class="phase-meta">
+            <span class="badge badge-green">Active</span>
+            <span class="badge badge-cyan">Lab Setup</span>
+            <span class="badge badge-cyan">Networking</span>
+          </div>
+          <div class="phase-subphases">
+            <a href="phase-1/1.1-lab-setup/index.html" class="subphase-link">
+              <span style="color:var(--green);">●</span> 1.1 Lab Setup & Tooling
+              <span class="arrow">→</span>
+            </a>
+            <a href="phase-1/1.2-networking/index.html" class="subphase-link">
+              <span style="color:var(--cyan);">●</span> 1.2 Networking Fundamentals
+              <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div class="phase-card">
+          <div class="phase-tag">2</div>
+          <div class="phase-number">Phase 2.0 · Days 7–20</div>
+          <div class="phase-title">Active Directory</div>
+          <div class="phase-desc">Deep dive into AD architecture, user/group management, GPOs, and PowerShell automation for enterprise identity management.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-violet">PowerShell</span>
+          </div>
+          <div class="phase-subphases">
+            <a href="phase-2/2.1-ad-architecture/index.html" class="subphase-link">
+              <span style="color:var(--violet);">●</span> 2.1 AD Architecture
+              <span class="arrow">→</span>
+            </a>
+            <a href="phase-2/2.2-user-management/index.html" class="subphase-link">
+              <span style="color:var(--violet);">●</span> 2.2 User & Group Management
+              <span class="arrow">→</span>
+            </a>
+            <a href="phase-2/2.3-ad-troubleshooting/index.html" class="subphase-link">
+              <span style="color:var(--violet);">●</span> 2.3 Troubleshooting & PS
+              <span class="arrow">→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div class="phase-card">
+          <div class="phase-tag">3</div>
+          <div class="phase-number">Phase 3.0 · Days 21–28</div>
+          <div class="phase-title">DHCP Deep Dive</div>
+          <div class="phase-desc">Master DORA, scopes, reservations, relay agents, and write scripts in both PowerShell and Python to audit leases.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-violet">PowerShell</span>
+            <span class="badge badge-cyan">Python</span>
+          </div>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div class="phase-card">
+          <div class="phase-tag">4</div>
+          <div class="phase-number">Phase 4.0 · Days 29–38</div>
+          <div class="phase-title">DNS Deep Dive</div>
+          <div class="phase-desc">Every record type, zone configuration, resolution flow, troubleshooting tools, and a Python DNS auditor built from scratch.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-violet">PowerShell</span>
+            <span class="badge badge-cyan">Python</span>
+          </div>
+        </div>
+
+        <!-- PHASE 5 -->
+        <div class="phase-card">
+          <div class="phase-tag">5</div>
+          <div class="phase-number">Phase 5.0 · Days 39–50</div>
+          <div class="phase-title">Scripting Mastery</div>
+          <div class="phase-desc">PowerShell pipelines, Python log parsing, cross-language integration, and building real IT support automation tools.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-violet">PowerShell</span>
+            <span class="badge badge-cyan">Python</span>
+          </div>
+        </div>
+
+        <!-- PHASE 6 -->
+        <div class="phase-card">
+          <div class="phase-tag">6</div>
+          <div class="phase-number">Phase 6.0 · Days 51–55</div>
+          <div class="phase-title">Support Skills & ITSM</div>
+          <div class="phase-desc">Ticketing workflow, SLA concepts, writing runbooks, incident reports, and communication skills for end users.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-green">Soft Skills</span>
+          </div>
+        </div>
+
+        <!-- PHASE 7 -->
+        <div class="phase-card" style="grid-column: 1 / -1; max-width: 500px;">
+          <div class="phase-tag">7</div>
+          <div class="phase-number">Phase 7.0 · Days 56–60</div>
+          <div class="phase-title">Capstone — Mock Scenarios</div>
+          <div class="phase-desc">5 real-world support tickets spanning all topics. Each requires diagnosis, fix, script, and written documentation.</div>
+          <div class="phase-meta">
+            <span class="badge badge-amber">Upcoming</span>
+            <span class="badge badge-red">Final Exam</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── FOOTER ─── -->
+  <footer>
+    <p>TECHSUPPORT::L1 — 60-Day Learning System</p>
+    <div class="agents-credit">
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--cyan);"></span>ATLAS</span>
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--violet);"></span>NOVA</span>
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--cyan);"></span>ECHO</span>
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--green);"></span>SWIFT</span>
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--red);"></span>SENTINEL</span>
+      <span class="agent-tag"><span class="agent-dot" style="background:var(--amber);"></span>VERIDICT</span>
+    </div>
+  </footer>
+
+  <script src="assets/js/atlas.js"></script>
+  <script>
+    // Update overall progress display
+    document.addEventListener('DOMContentLoaded', () => {
+      const pct = ATLAS.getTotalProgress();
+      const fill = document.getElementById('overall-fill');
+      const label = document.getElementById('overall-pct');
+      if (fill) fill.style.width = pct + '%';
+      if (label) label.textContent = pct + '%';
+
+      // Count-up animations
+      setTimeout(() => {
+        NOVA.countUp(document.getElementById('stat-days'), 60, 1200);
+        NOVA.countUp(document.getElementById('stat-phases'), 7, 800);
+        NOVA.countUp(document.getElementById('stat-hrs'), 120, 1400);
+        NOVA.countUp(document.getElementById('stat-topics'), 4, 600);
+      }, 600);
+    });
+  </script>
+</body>
+</html>

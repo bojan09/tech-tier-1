@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1.1 Exercises — Lab Setup | TechSupport L1</title>
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <style>
+    body { padding-top: 60px; }
+
+    .exercises-hero {
+      background: linear-gradient(135deg, rgba(246,173,85,0.08), var(--bg-deep));
+      border-bottom: 1px solid rgba(246,173,85,0.2);
+      padding: 50px 0 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .exercises-hero::after {
+      content: '⚡';
+      position: absolute;
+      right: 60px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 8rem;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    /* ─── EXERCISE LAYOUT ─── */
+    .exercises-grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px;
+      display: grid;
+      gap: 32px;
+    }
+
+    /* ─── EXERCISE CARD ─── */
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .exercise-header {
+      padding: 24px 28px 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .exercise-number {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .exercise-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .exercise-body {
+      padding: 20px 28px 28px;
+    }
+    .exercise-body p {
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+      line-height: 1.7;
+      margin-bottom: 16px;
+    }
+    .exercise-body h4 {
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      margin: 20px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .exercise-body h4::before {
+      content: '';
+      display: block;
+      width: 12px;
+      height: 2px;
+      background: var(--amber);
+    }
+
+    /* ─── DIFFICULTY METER ─── */
+    .difficulty {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .diff-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-med);
+    }
+    .diff-dot.filled { background: var(--amber); border-color: var(--amber); }
+
+    /* ─── SOLUTION TOGGLE ─── */
+    .solution-toggle {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-dim);
+      padding: 0;
+      overflow: hidden;
+    }
+    .solution-btn {
+      width: 100%;
+      padding: 14px 28px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transition: var(--transition);
+      text-align: left;
+    }
+    .solution-btn:hover { background: var(--bg-raised); color: var(--cyan); }
+    .solution-btn .arrow {
+      margin-left: auto;
+      transition: transform 0.3s ease;
+    }
+    .solution-btn.open .arrow { transform: rotate(180deg); }
+    .solution-content {
+      display: none;
+      padding: 20px 28px 28px;
+      border-top: 1px solid var(--border-dim);
+      background: var(--bg-void);
+    }
+    .solution-content.visible { display: block; }
+    .solution-content p {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    /* ─── EXAM SECTION ─── */
+    .exam-section {
+      background: linear-gradient(135deg, rgba(246,173,85,0.06), rgba(246,173,85,0.02));
+      border: 2px solid rgba(246,173,85,0.3);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .exam-section-header {
+      background: rgba(246,173,85,0.1);
+      border-bottom: 1px solid rgba(246,173,85,0.2);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .exam-big-icon { font-size: 2rem; }
+    .exam-section-body { padding: 28px; }
+    .exam-requirement {
+      display: flex;
+      gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(246,173,85,0.1);
+      align-items: flex-start;
+    }
+    .exam-requirement:last-child { border-bottom: none; }
+    .req-num {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--amber);
+      min-width: 28px;
+      font-weight: 700;
+    }
+    .req-text {
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .req-text code {
+      font-family: var(--font-mono);
+      color: var(--text-code);
+      font-size: 0.8rem;
+    }
+    .req-done {
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 5px;
+      border: 2px solid rgba(246,173,85,0.3);
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .req-done:hover { border-color: var(--amber); }
+    .task-item.completed .req-done {
+      background: var(--amber);
+      border-color: var(--amber);
+    }
+    .task-item.completed .req-done::after {
+      content: '✓';
+      font-size: 11px;
+      color: var(--bg-void);
+      font-weight: 700;
+    }
+
+    /* ─── SCRIPT STARTER ─── */
+    .script-starter {
+      margin: 20px 0;
+    }
+    .script-starter-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--violet);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ─── COMPLETION BANNER ─── */
+    .completion-banner {
+      background: linear-gradient(135deg, rgba(104,211,145,0.1), rgba(104,211,145,0.05));
+      border: 1px solid rgba(104,211,145,0.3);
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .completion-banner .icon { font-size: 2rem; }
+    .completion-banner h3 { font-size: 1rem; color: var(--green); margin-bottom: 4px; }
+    .completion-banner p { font-size: 0.83rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body data-phase-id="phase-1-1-exercises">
+
+  <!-- ─── NAV ─── -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <div class="dot"></div>
+      TECHSUPPORT::L1
+    </div>
+    <ul class="nav-links">
+      <li><a href="../../index.html">⌂ Dashboard</a></li>
+      <li><a href="index.html">1.1 Lesson</a></li>
+      <li><a href="#" class="active">1.1 Exercises</a></li>
+    </ul>
+    <a href="../1.2-networking/index.html" class="btn btn-primary" style="font-size:0.72rem;">Next: 1.2 →</a>
+  </nav>
+
+  <!-- ─── HERO ─── -->
+  <section class="exercises-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../../index.html">Dashboard</a>
+        <span class="sep">/</span>
+        <a href="index.html">Phase 1.1</a>
+        <span class="sep">/</span>
+        <span style="color:var(--text-primary);">Exercises</span>
+      </div>
+      <h1 class="animate-in">Phase 1.1 <span style="color:var(--amber);">Exercises</span></h1>
+      <p class="animate-in-delay-1" style="color:var(--text-secondary);max-width:600px;font-size:0.95rem;line-height:1.7;margin-top:12px;">
+        Three practical exercises plus the phase exam. Complete them in order — each builds on the last. 
+        Save all scripts to your GitHub repo under <code style="font-family:var(--font-mono);">/powershell/phase-1/</code>.
+      </p>
+      <div class="hero-meta animate-in-delay-2" style="margin-top:20px;">
+        <span class="badge badge-amber">3 Exercises</span>
+        <span class="badge badge-red">1 Exam</span>
+        <span class="badge badge-violet">PowerShell</span>
+        <span class="badge badge-cyan">Bash</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── EXERCISES ─── -->
+  <div class="exercises-grid">
+
+    <!-- EXERCISE 1 -->
+    <div class="exercise-card animate-in-delay-1">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 01 · PowerShell · Day 1</div>
+          <div class="exercise-title">System Info Snapshot</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-violet">PowerShell</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Beginner</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>Write a PowerShell script that gathers and displays key information about your Windows Server VM. This teaches you the most commonly used commands for quick system assessment in support scenarios.</p>
+
+        <h4>What Your Script Must Output</h4>
+
+        <div class="code-block" data-lang="text">
+          <code>===== SYSTEM SNAPSHOT =====
+Hostname       : WIN-SERVER-01
+OS             : Windows Server 2022 Standard
+Uptime         : 0d 2h 14m
+IP Addresses   : 192.168.56.10, 10.0.2.15
+Total RAM      : 4096 MB
+Free RAM       : 2341 MB
+PS Version     : 7.4.1
+===========================</code>
+        </div>
+
+        <h4>Starter Script</h4>
+        <p>Save as <code style="font-family:var(--font-mono);color:var(--text-code)">system-snapshot.ps1</code> in your repo:</p>
+
+        <div class="code-block" data-lang="powershell">
+          <code># system-snapshot.ps1
+# Exercise 01 — Phase 1.1
+# Agent: SWIFT | Reviewed by: VERIDICT
+
+$hostname   = $env:COMPUTERNAME
+$os         = (Get-CimInstance Win32_OperatingSystem).Caption
+$uptime     = (Get-Date) - (gcim Win32_OperatingSystem).LastBootUpTime
+$ips        = (Get-NetIPAddress -AddressFamily IPv4 | Where-Object {$_.IPAddress -ne "127.0.0.1"}).IPAddress -join ", "
+$ram        = (Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB
+$freeRam    = (Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB
+$psVersion  = $PSVersionTable.PSVersion.ToString()
+
+# TODO: Format and display the variables above as shown in the expected output
+# Hint: Use Write-Host with -ForegroundColor for color output
+# Hint: Format uptime as days/hours/minutes using $uptime.Days, .Hours, .Minutes</code>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:16px;">
+          <span class="callout-icon">💡</span>
+          <div class="callout-content">
+            <h4>Hint</h4>
+            <p>Use <code style="font-family:var(--font-mono);color:var(--text-code)">"{0,-15}: {1}" -f "Label", $value</code> for aligned column output. The <code style="font-family:var(--font-mono);color:var(--text-code)">-f</code> format operator is your friend throughout this course.</p>
+          </div>
+        </div>
+
+        <!-- Task checkbox -->
+        <div style="margin-top:20px;">
+          <div class="task-item" data-task-id="phase-1-1_task_11">
+            <div class="task-checkbox"></div>
+            <div>
+              <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 01 complete — script runs without errors</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Committed to GitHub under /powershell/phase-1/</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle">
+        <button class="solution-btn" onclick="toggleSolution(this)">
+          <span>🔓</span> Show Solution Walkthrough
+          <span class="arrow">▼</span>
+        </button>
+        <div class="solution-content">
+          <p>Here's the complete solution. Try writing it yourself first!</p>
+          <div class="code-block" data-lang="powershell">
+            <code># system-snapshot.ps1 — FULL SOLUTION
+# Agent: SWIFT | Reviewed by: VERIDICT
+
+$hostname  = $env:COMPUTERNAME
+$os        = (Get-CimInstance Win32_OperatingSystem).Caption
+$uptime    = (Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+$ips       = (Get-NetIPAddress -AddressFamily IPv4 | 
+              Where-Object {$_.IPAddress -ne "127.0.0.1"}).IPAddress -join ", "
+$totalRam  = [Math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory / 1MB)
+$freeRam   = [Math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB)
+$psVer     = $PSVersionTable.PSVersion.ToString()
+$uptimeStr = "{0}d {1}h {2}m" -f $uptime.Days, $uptime.Hours, $uptime.Minutes
+
+$data = @{
+    "Hostname"     = $hostname
+    "OS"           = $os
+    "Uptime"       = $uptimeStr
+    "IP Addresses" = $ips
+    "Total RAM"    = "$totalRam MB"
+    "Free RAM"     = "$freeRam MB"
+    "PS Version"   = $psVer
+}
+
+Write-Host "`n===== SYSTEM SNAPSHOT =====" -ForegroundColor Cyan
+foreach ($key in $data.Keys) {
+    Write-Host ("{0,-15}: {1}" -f $key, $data[$key]) -ForegroundColor White
+}
+Write-Host "===========================" -ForegroundColor Cyan</code>
+          </div>
+          <p style="margin-top:12px;"><strong style="color:var(--green);">Key concepts used:</strong> <code style="font-family:var(--font-mono)">Get-CimInstance</code>, PowerShell hashtables, <code style="font-family:var(--font-mono)">-f</code> format operator, <code style="font-family:var(--font-mono)">Write-Host</code> color output, <code style="font-family:var(--font-mono)">foreach</code> loop.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 2 -->
+    <div class="exercise-card animate-in-delay-2">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 02 · Bash/Python · Day 2</div>
+          <div class="exercise-title">Linux System Report</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-cyan">Python</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Beginner</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>Create the Linux equivalent of Exercise 01 using Python on your Ubuntu VM. This reinforces that the same support tasks exist on both operating systems, just with different tools.</p>
+
+        <h4>What Your Script Must Output</h4>
+        <div class="code-block" data-lang="text">
+          <code>===== LINUX SYSTEM SNAPSHOT =====
+Hostname     : ubuntu-lab
+OS           : Ubuntu 22.04.3 LTS
+Kernel       : 5.15.0-91-generic
+Uptime       : 2h 14m
+IP Address   : 192.168.56.11
+Total RAM    : 2048 MB
+Free RAM     : 1203 MB
+Python Ver   : 3.11.5
+=================================</code>
+        </div>
+
+        <h4>Starter Script</h4>
+        <p>Save as <code style="font-family:var(--font-mono);color:var(--text-code)">system_snapshot.py</code> under <code style="font-family:var(--font-mono);color:var(--text-code)">/python/phase-1/</code>:</p>
+
+        <div class="code-block" data-lang="python">
+          <code># system_snapshot.py
+# Exercise 02 — Phase 1.1
+# Agent: SWIFT | Reviewed by: VERIDICT
+
+import platform
+import socket
+import subprocess
+import sys
+
+def get_hostname():
+    return socket.gethostname()
+
+def get_os_info():
+    # Hint: use platform.freedesktop_os_release() on Linux
+    # or read /etc/os-release
+    pass  # TODO
+
+def get_uptime():
+    # Hint: read /proc/uptime — first number is seconds
+    pass  # TODO
+
+def get_ip():
+    # Hint: socket.gethostbyname(socket.gethostname()) works but
+    # a more reliable method uses: socket.connect trick
+    pass  # TODO
+
+def get_memory():
+    # Hint: read /proc/meminfo line by line
+    # MemTotal and MemAvailable are the keys you want
+    pass  # TODO
+
+# TODO: Call the functions above and print a formatted report</code>
+        </div>
+
+        <div class="task-item" data-task-id="phase-1-1_task_12" style="margin-top:20px;">
+          <div class="task-checkbox"></div>
+          <div>
+            <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 02 complete — Python script runs on Ubuntu VM</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Committed to GitHub under /python/phase-1/</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle">
+        <button class="solution-btn" onclick="toggleSolution(this)">
+          <span>🔓</span> Show Solution Walkthrough
+          <span class="arrow">▼</span>
+        </button>
+        <div class="solution-content">
+          <div class="code-block" data-lang="python">
+            <code># system_snapshot.py — FULL SOLUTION
+import platform, socket, sys
+from pathlib import Path
+
+def get_hostname():
+    return socket.gethostname()
+
+def get_os_info():
+    try:
+        info = {}
+        with open("/etc/os-release") as f:
+            for line in f:
+                k, _, v = line.strip().partition("=")
+                info[k] = v.strip('"')
+        return info.get("PRETTY_NAME", platform.system())
+    except FileNotFoundError:
+        return platform.system()
+
+def get_uptime():
+    uptime_secs = float(Path("/proc/uptime").read_text().split()[0])
+    hours = int(uptime_secs // 3600)
+    mins  = int((uptime_secs % 3600) // 60)
+    return f"{hours}h {mins}m"
+
+def get_ip():
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+
+def get_memory():
+    mem = {}
+    with open("/proc/meminfo") as f:
+        for line in f:
+            parts = line.split()
+            mem[parts[0].rstrip(":")] = int(parts[1])
+    total_mb = mem["MemTotal"] // 1024
+    free_mb  = mem["MemAvailable"] // 1024
+    return total_mb, free_mb
+
+total_ram, free_ram = get_memory()
+rows = [
+    ("Hostname",   get_hostname()),
+    ("OS",         get_os_info()),
+    ("Kernel",     platform.release()),
+    ("Uptime",     get_uptime()),
+    ("IP Address", get_ip()),
+    ("Total RAM",  f"{total_ram} MB"),
+    ("Free RAM",   f"{free_ram} MB"),
+    ("Python Ver", sys.version.split()[0]),
+]
+
+print("\n===== LINUX SYSTEM SNAPSHOT =====")
+for label, value in rows:
+    print(f"{label:<13}: {value}")
+print("=================================\n")</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 3 -->
+    <div class="exercise-card animate-in-delay-3">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 03 · PowerShell + Bash · Days 1–2</div>
+          <div class="exercise-title">Cross-VM Connectivity Test</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-violet">PowerShell</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Intermediate</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>Write a PowerShell script on Windows Server that tests connectivity to your Ubuntu VM. It should try multiple methods — ICMP ping, TCP port check, and DNS resolution — then generate a simple connectivity report. This mirrors real Level 1 triage steps.</p>
+
+        <h4>Requirements</h4>
+        <ul>
+          <li>Accept the target IP as a parameter: <code style="font-family:var(--font-mono);color:var(--text-code)">.\test-connectivity.ps1 -TargetIP 192.168.56.11</code></li>
+          <li>Test ICMP ping (3 attempts)</li>
+          <li>Test TCP port 22 (SSH) is open using <code style="font-family:var(--font-mono);color:var(--text-code)">Test-NetConnection</code></li>
+          <li>Try reverse DNS lookup on the target IP</li>
+          <li>Output PASS/FAIL for each test with color</li>
+          <li>Exit code: 0 if all pass, 1 if any fail</li>
+        </ul>
+
+        <div class="code-block" data-lang="powershell">
+          <code># test-connectivity.ps1
+param(
+    [Parameter(Mandatory=$true)]
+    [string]$TargetIP
+)
+
+# TODO: Implement ICMP test using Test-Connection
+# TODO: Implement TCP port 22 test using Test-NetConnection -Port 22
+# TODO: Implement reverse DNS using [System.Net.Dns]::GetHostEntry()
+# TODO: Output colored results and set $LASTEXITCODE</code>
+        </div>
+
+        <div class="task-item" data-task-id="phase-1-1_task_13" style="margin-top:20px;">
+          <div class="task-checkbox"></div>
+          <div>
+            <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 03 complete — connectivity script runs with -TargetIP param</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Test against both a live IP and a dead IP to verify PASS/FAIL logic</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle">
+        <button class="solution-btn" onclick="toggleSolution(this)">
+          <span>🔓</span> Show Solution Walkthrough
+          <span class="arrow">▼</span>
+        </button>
+        <div class="solution-content">
+          <div class="code-block" data-lang="powershell">
+            <code># test-connectivity.ps1 — FULL SOLUTION
+param(
+    [Parameter(Mandatory=$true)]
+    [string]$TargetIP
+)
+
+$allPass = $true
+
+function Test-Result($label, $passed) {
+    $symbol = if ($passed) { "PASS" } else { "FAIL" }
+    $color  = if ($passed) { "Green" } else { "Red" }
+    Write-Host ("[{0}] {1}" -f $symbol, $label) -ForegroundColor $color
+    return $passed
+}
+
+Write-Host "`n=== Connectivity Test: $TargetIP ===" -ForegroundColor Cyan
+
+# 1. ICMP Ping
+$ping = Test-Connection -ComputerName $TargetIP -Count 3 -Quiet
+$allPass = $allPass -and (Test-Result "ICMP Ping (3 attempts)" $ping)
+
+# 2. TCP Port 22
+$tcp = (Test-NetConnection -ComputerName $TargetIP -Port 22 -WarningAction SilentlyContinue).TcpTestSucceeded
+$allPass = $allPass -and (Test-Result "TCP Port 22 (SSH)" $tcp)
+
+# 3. Reverse DNS
+try {
+    $dns = [System.Net.Dns]::GetHostEntry($TargetIP).HostName
+    $allPass = $allPass -and (Test-Result "Reverse DNS: $dns" $true)
+} catch {
+    $allPass = $allPass -and (Test-Result "Reverse DNS (no record found)" $false)
+}
+
+Write-Host "===============================" -ForegroundColor Cyan
+$summary = if ($allPass) { "ALL TESTS PASSED" } else { "SOME TESTS FAILED" }
+Write-Host $summary -ForegroundColor (if ($allPass) { "Green" } else { "Red" })
+exit (if ($allPass) { 0 } else { 1 })</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PHASE EXAM ─── -->
+    <div class="exam-section" id="exam">
+      <div class="exam-section-header">
+        <div class="exam-big-icon">⚡</div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);margin-bottom:4px;">Phase Exam · 1.1</div>
+          <h2 style="font-size:1.4rem;margin:0;">Lab Verification Master Script</h2>
+          <p style="color:var(--text-secondary);font-size:0.85rem;margin-top:4px;">Combines everything from Days 1 & 2 into one comprehensive verification tool</p>
+        </div>
+      </div>
+      <div class="exam-section-body">
+        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.7;margin-bottom:20px;">
+          Write a single PowerShell script called <code style="font-family:var(--font-mono);color:var(--amber)">verify-lab.ps1</code> that automatically checks your entire Phase 1.1 environment. 
+          A tech should be able to run this on any new machine and instantly know if the setup is valid. 
+          Save it to <code style="font-family:var(--font-mono);color:var(--amber)">/powershell/phase-1/verify-lab.ps1</code> in your repo.
+        </p>
+
+        <h3 style="font-size:1rem;margin-bottom:16px;color:var(--amber);">Requirements (all 6 must be implemented)</h3>
+
+        <div id="exam-requirements">
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r1">
+            <span class="req-num">01</span>
+            <div class="req-text">Check PowerShell version ≥ 7.0 — output PASS/FAIL. Use <code>$PSVersionTable.PSVersion</code></div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r2">
+            <span class="req-num">02</span>
+            <div class="req-text">Check Python ≥ 3.10 installed — run <code>python --version</code> via <code>Invoke-Expression</code> and parse the output</div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r3">
+            <span class="req-num">03</span>
+            <div class="req-text">Check Git installed and <code>user.name</code> is configured — use <code>git config user.name</code></div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r4">
+            <span class="req-num">04</span>
+            <div class="req-text">Check VS Code CLI accessible — test with <code>Get-Command code -ErrorAction SilentlyContinue</code></div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r5">
+            <span class="req-num">05</span>
+            <div class="req-text">Ping the Ubuntu VM IP (prompt user to enter it OR accept as a <code>-TargetIP</code> param) — use <code>Test-Connection</code></div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-1_task_14_r6">
+            <span class="req-num">06</span>
+            <div class="req-text">Display a final SUMMARY TABLE: item name, status (PASS/GREEN or FAIL/RED), with total pass/fail count</div>
+            <div class="req-done"></div>
+          </div>
+        </div>
+
+        <div id="solution" style="margin-top:28px;">
+          <div class="solution-toggle" style="background:transparent;border:1px solid rgba(246,173,85,0.2);border-radius:var(--radius-md);overflow:hidden;">
+            <button class="solution-btn" onclick="toggleSolution(this)" style="border:none;">
+              <span>🔓</span> Show Full Exam Solution
+              <span class="arrow">▼</span>
+            </button>
+            <div class="solution-content">
+              <div class="code-block" data-lang="powershell">
+                <code># verify-lab.ps1 — EXAM SOLUTION
+# Phase 1.1 | Agent: SWIFT + VERIDICT
+param([string]$TargetIP = "")
+
+$results = @()
+
+function Check($label, [scriptblock]$test) {
+    try {
+        $pass = & $test
+        $results += [PSCustomObject]@{ Check = $label; Status = if ($pass) {"PASS"} else {"FAIL"} }
+    } catch {
+        $results += [PSCustomObject]@{ Check = $label; Status = "FAIL" }
+    }
+}
+
+# 1. PowerShell version
+Check "PowerShell >= 7.0" {
+    $PSVersionTable.PSVersion.Major -ge 7
+}
+
+# 2. Python version
+Check "Python >= 3.10" {
+    $ver = python --version 2>&1
+    if ($ver -match "Python (\d+)\.(\d+)") {
+        [int]$matches[1] -gt 3 -or ([int]$matches[1] -eq 3 -and [int]$matches[2] -ge 10)
+    } else { $false }
+}
+
+# 3. Git + user.name
+Check "Git + user.name configured" {
+    $name = git config user.name 2>&1
+    ($null -ne (Get-Command git -ErrorAction SilentlyContinue)) -and ($name -ne "")
+}
+
+# 4. VS Code CLI
+Check "VS Code (code command)" {
+    $null -ne (Get-Command code -ErrorAction SilentlyContinue)
+}
+
+# 5. Ping Ubuntu VM
+if ($TargetIP -eq "") {
+    $TargetIP = Read-Host "Enter Ubuntu VM IP"
+}
+Check "Ping Ubuntu VM ($TargetIP)" {
+    Test-Connection -ComputerName $TargetIP -Count 2 -Quiet
+}
+
+# 6. Summary table
+Write-Host "`n==============================" -ForegroundColor Cyan
+Write-Host "  LAB VERIFICATION REPORT" -ForegroundColor Cyan
+Write-Host "==============================" -ForegroundColor Cyan
+
+$pass = 0; $fail = 0
+foreach ($r in $results) {
+    $color = if ($r.Status -eq "PASS") { "Green" } else { "Red" }
+    Write-Host ("{0,-35} [{1}]" -f $r.Check, $r.Status) -ForegroundColor $color
+    if ($r.Status -eq "PASS") { $pass++ } else { $fail++ }
+}
+
+Write-Host "------------------------------" -ForegroundColor DarkGray
+Write-Host ("Passed: {0}/{1}" -f $pass, $results.Count) -ForegroundColor (if ($fail -eq 0) {"Green"} else {"Yellow"})
+if ($fail -gt 0) {
+    Write-Host "Action: Fix FAIL items before proceeding to Phase 1.2" -ForegroundColor Red
+}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Final exam task checkbox -->
+        <div class="task-item" data-task-id="phase-1-1_task_14" style="margin-top:24px; border:1px solid rgba(246,173,85,0.3); background:rgba(246,173,85,0.05);">
+          <div class="task-checkbox"></div>
+          <div>
+            <div class="task-label" style="font-size:0.9rem;font-weight:600;">✅ Phase 1.1 Exam Complete — verify-lab.ps1 runs with all 6 checks passing</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Mark done when your script reports 6/6 PASS on your lab machine</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COMPLETION BANNER (shows when all done) -->
+    <div class="completion-banner" id="completion-banner" style="display:none;">
+      <div class="icon">🎉</div>
+      <div>
+        <h3>Phase 1.1 Complete!</h3>
+        <p>Excellent work. Your lab environment is verified and ready. Head to Phase 1.2 to start Networking Fundamentals.</p>
+        <a href="../1.2-networking/index.html" class="btn btn-primary" style="margin-top:12px;">Continue to Phase 1.2 →</a>
+      </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div style="display:flex;justify-content:space-between;padding-top:8px;gap:16px;">
+      <a href="index.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">← Back</span>
+        <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Phase 1.1 Lesson</span>
+      </a>
+      <a href="../1.2-networking/index.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);text-align:right;margin-left:auto;" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Next →</span>
+        <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Phase 1.2: Networking</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="../../assets/js/atlas.js"></script>
+  <script>
+    function toggleSolution(btn) {
+      btn.classList.toggle('open');
+      const content = btn.nextElementSibling;
+      content.classList.toggle('visible');
+    }
+
+    // Check for full completion
+    document.addEventListener('DOMContentLoaded', () => {
+      function checkCompletion() {
+        const taskIds = [
+          'phase-1-1_task_11', 'phase-1-1_task_12', 'phase-1-1_task_13', 'phase-1-1_task_14'
+        ];
+        const allDone = taskIds.every(id => ATLAS.isTaskDone(id));
+        const banner = document.getElementById('completion-banner');
+        if (banner) banner.style.display = allDone ? 'flex' : 'none';
+      }
+
+      checkCompletion();
+
+      // Re-check whenever a task is clicked
+      document.querySelectorAll('[data-task-id]').forEach(el => {
+        el.addEventListener('click', () => setTimeout(checkCompletion, 100));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1.1 — Lab Setup & Tooling | TechSupport L1</title>
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <style>
+    body { padding-top: 60px; }
+
+    /* ─── PAGE HERO ─── */
+    .page-hero {
+      background: linear-gradient(135deg, var(--bg-deep) 0%, var(--bg-surface) 100%);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 60px 0 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::after {
+      content: '1.1';
+      position: absolute;
+      right: 60px;
+      bottom: -20px;
+      font-family: var(--font-mono);
+      font-size: 10rem;
+      font-weight: 800;
+      color: var(--border-dim);
+      line-height: 1;
+      pointer-events: none;
+    }
+    .breadcrumb {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .breadcrumb a { color: var(--text-muted); }
+    .breadcrumb a:hover { color: var(--cyan); }
+    .breadcrumb .sep { color: var(--border-med); }
+    .page-hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 12px;
+    }
+    .page-hero p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      max-width: 600px;
+      line-height: 1.7;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    /* ─── CONTENT LAYOUT ─── */
+    .content-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    @media (max-width: 900px) {
+      .content-layout { grid-template-columns: 1fr; }
+      .sidebar { order: -1; }
+    }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar {
+      position: sticky;
+      top: 80px;
+      align-self: start;
+    }
+    .sidebar-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .sidebar-title {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+    .day-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .day-nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .day-nav-item:hover { background: var(--bg-hover); color: var(--cyan); }
+    .day-nav-item.active { background: var(--cyan-glow); color: var(--cyan); border: 1px solid rgba(99,179,237,0.2); }
+    .day-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-med);
+      flex-shrink: 0;
+    }
+    .day-dot.done { background: var(--green); border-color: var(--green); }
+    .day-dot.active { background: var(--cyan); border-color: var(--cyan); }
+
+    /* ─── LESSON CONTENT ─── */
+    .lesson-block {
+      margin-bottom: 48px;
+      scroll-margin-top: 80px;
+    }
+    .lesson-block h2 {
+      font-size: 1.5rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lesson-block h2 .day-pill {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      background: var(--bg-raised);
+      border: 1px solid var(--border-med);
+      padding: 4px 10px;
+      border-radius: 20px;
+      color: var(--text-muted);
+    }
+    .lesson-block h3 {
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      margin: 24px 0 12px;
+      padding-left: 12px;
+      border-left: 2px solid var(--cyan);
+    }
+    .lesson-block p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.75;
+      margin-bottom: 12px;
+    }
+    .lesson-block ul {
+      list-style: none;
+      padding: 0;
+      margin-bottom: 16px;
+    }
+    .lesson-block ul li {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      padding: 6px 0 6px 20px;
+      position: relative;
+      line-height: 1.6;
+    }
+    .lesson-block ul li::before {
+      content: '›';
+      position: absolute;
+      left: 4px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* ─── TOOL TABLE ─── */
+    .tool-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.85rem;
+    }
+    .tool-table th {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 10px 14px;
+      text-align: left;
+      background: var(--bg-void);
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .tool-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-dim);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+    .tool-table tr:last-child td { border-bottom: none; }
+    .tool-table tr:hover td { background: var(--bg-raised); }
+    .tool-table .tool-name {
+      font-family: var(--font-mono);
+      color: var(--cyan);
+      font-size: 0.8rem;
+    }
+    .tool-table .tool-purpose { font-size: 0.82rem; }
+    .tool-table .tool-link a { color: var(--violet); font-size: 0.78rem; }
+
+    /* ─── TASK CHECKLIST SECTION ─── */
+    .checklist-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin: 24px 0;
+    }
+    .checklist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .checklist-header h4 {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tasks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ─── EXAM BLOCK ─── */
+    .exam-block {
+      background: linear-gradient(135deg, rgba(246,173,85,0.07), rgba(246,173,85,0.03));
+      border: 1px solid rgba(246,173,85,0.3);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin: 32px 0;
+    }
+    .exam-block .exam-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .exam-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--amber);
+      background: var(--amber-glow);
+      border: 1px solid rgba(246,173,85,0.3);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+    .exam-block h3 { font-size: 1.1rem; color: var(--amber); margin: 0; }
+    .exam-block p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; margin-bottom: 12px; }
+    .exam-steps {
+      list-style: none;
+      counter-reset: exam-counter;
+      margin: 16px 0;
+    }
+    .exam-steps li {
+      counter-increment: exam-counter;
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(246,173,85,0.1);
+      align-items: flex-start;
+      line-height: 1.6;
+    }
+    .exam-steps li:last-child { border-bottom: none; }
+    .exam-steps li::before {
+      content: counter(exam-counter, decimal-leading-zero);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--amber);
+      min-width: 24px;
+      margin-top: 2px;
+    }
+
+    /* ─── NEXT / PREV ─── */
+    .page-nav {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-dim);
+      gap: 16px;
+    }
+    .page-nav a {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      text-decoration: none;
+      transition: var(--transition);
+      min-width: 180px;
+    }
+    .page-nav a:hover { border-color: var(--cyan); background: var(--cyan-glow); }
+    .page-nav .nav-dir {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    .page-nav .nav-title { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); }
+    .page-nav a.next { text-align: right; margin-left: auto; }
+  </style>
+</head>
+<body data-phase-id="phase-1-1">
+
+  <!-- ─── NAV ─── -->
+  <nav class="top-nav">
+    <div class="nav-logo">
+      <div class="dot"></div>
+      TECHSUPPORT::L1
+    </div>
+    <ul class="nav-links">
+      <li><a href="../../index.html">⌂ Dashboard</a></li>
+      <li><a href="index.html" class="active">1.1 Lab Setup</a></li>
+      <li><a href="../1.2-networking/index.html">1.2 Networking</a></li>
+    </ul>
+    <a href="exercises.html" class="btn btn-amber" style="font-size:0.72rem;">⚡ Exercises</a>
+  </nav>
+
+  <!-- ─── PAGE HERO ─── -->
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../../index.html">Dashboard</a>
+        <span class="sep">/</span>
+        <a href="#">Phase 1</a>
+        <span class="sep">/</span>
+        <span style="color:var(--text-primary);">1.1 Lab Setup & Tooling</span>
+      </div>
+      <h1 class="animate-in">Lab Setup <span style="color:var(--cyan);">&</span> Tooling</h1>
+      <p class="animate-in-delay-1">Build your virtualized learning environment from scratch. Every tool you install today will be used every day for the next 60 days. Take your time and verify each step.</p>
+      <div class="hero-meta animate-in-delay-2">
+        <span class="badge badge-green">Days 1–2</span>
+        <span class="badge badge-cyan">2 hrs/day</span>
+        <span class="badge badge-violet">Virtualization</span>
+        <span class="badge badge-cyan">CLI</span>
+        <div class="agent-tag" style="margin-left:auto;">
+          <span class="agent-dot" style="background:var(--cyan)"></span>ATLAS · VERIDICT verified
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── PROGRESS BAR ─── -->
+  <div style="background:var(--bg-deep); border-bottom:1px solid var(--border-dim); padding:12px 24px;">
+    <div style="max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:16px;">
+      <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Phase 1.1 Progress</span>
+      <div class="progress-bar" style="flex:1;" data-progress-bar="phase-1-1" data-total="14">
+        <div class="progress-fill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" style="font-family:var(--font-mono);font-size:0.75rem;font-weight:600;color:var(--cyan);min-width:36px;text-align:right;">0%</span>
+    </div>
+  </div>
+
+  <!-- ─── MAIN CONTENT ─── -->
+  <div class="content-layout">
+
+    <!-- ─── MAIN ─── -->
+    <main>
+
+      <!-- DAY 1 -->
+      <div class="lesson-block" id="day-1">
+        <h2>
+          Virtualization & OS Setup
+          <span class="day-pill">DAY 1</span>
+        </h2>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-content">
+            <h4>ATLAS — Day 1 Objective</h4>
+            <p>By end of Day 1 you will have two running virtual machines: a Windows Server 2022 and an Ubuntu 22.04 LTS, both accessible and communicating with each other on a NAT/host-only network.</p>
+          </div>
+        </div>
+
+        <h3>Why Virtualization?</h3>
+        <p>As a Level 1 tech, you'll constantly be working on systems you don't own. Virtualization lets you safely break things, rebuild them, and learn without consequences. VirtualBox is free and cross-platform — used by enterprise IT teams worldwide for testing and labs.</p>
+
+        <h3>Step 1 — Install VirtualBox</h3>
+        <p>Download VirtualBox 7.x from <strong style="color:var(--cyan)">virtualbox.org</strong>. Install with all defaults. Also install the <strong>VirtualBox Extension Pack</strong> — it enables USB 2.0/3.0 passthrough and RDP for remote console.</p>
+
+        <div class="code-block" data-lang="bash">
+          <code># Verify VirtualBox CLI is accessible after install (Windows)
+VBoxManage --version
+# Expected: 7.x.x or similar
+
+# On Linux host
+vboxmanage --version</code>
+        </div>
+
+        <h3>Step 2 — Create Windows Server 2022 VM</h3>
+        <p>Download the <strong>Windows Server 2022 Evaluation ISO</strong> (180-day free trial) from Microsoft's Evaluation Center. Create a new VM with these specs:</p>
+
+        <table class="tool-table">
+          <thead>
+            <tr>
+              <th>Setting</th>
+              <th>Value</th>
+              <th>Why</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tool-name">RAM</td>
+              <td>4096 MB minimum</td>
+              <td>AD DS + DHCP + DNS require it</td>
+            </tr>
+            <tr>
+              <td class="tool-name">CPU</td>
+              <td>2 cores</td>
+              <td>Minimum for Server GUI</td>
+            </tr>
+            <tr>
+              <td class="tool-name">Storage</td>
+              <td>60 GB dynamically allocated</td>
+              <td>Room for roles + logs</td>
+            </tr>
+            <tr>
+              <td class="tool-name">Network</td>
+              <td>NAT + Host-Only Adapter</td>
+              <td>Internet + lab communication</td>
+            </tr>
+            <tr>
+              <td class="tool-name">OS</td>
+              <td>Windows Server 2022 Standard (Desktop)</td>
+              <td>GUI for learning, CLI for practicing</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>Step 3 — Create Ubuntu 22.04 VM</h3>
+        <p>Download Ubuntu Server 22.04 LTS ISO from <strong style="color:var(--cyan)">ubuntu.com/download/server</strong>. During installation, enable OpenSSH server. Specs:</p>
+
+        <table class="tool-table">
+          <thead>
+            <tr><th>Setting</th><th>Value</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="tool-name">RAM</td><td>2048 MB</td></tr>
+            <tr><td class="tool-name">CPU</td><td>1–2 cores</td></tr>
+            <tr><td class="tool-name">Storage</td><td>25 GB dynamically allocated</td></tr>
+            <tr><td class="tool-name">Network</td><td>Host-Only Adapter (same as WinServer)</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Step 4 — Network Verification</h3>
+        <p>Once both VMs are running, verify they can see each other. Note both IP addresses first:</p>
+
+        <div class="code-block" data-lang="powershell">
+          <code># On Windows Server — get your IP
+ipconfig
+# Note the Host-Only adapter IP (usually 192.168.56.x)
+
+# Then ping Ubuntu from Windows
+ping 192.168.56.xxx</code>
+        </div>
+
+        <div class="code-block" data-lang="bash">
+          <code># On Ubuntu — get IP
+ip addr show
+# or
+hostname -I
+
+# Ping Windows Server from Ubuntu
+ping 192.168.56.xxx</code>
+        </div>
+
+        <div class="callout callout-warning">
+          <span class="callout-icon">⚠️</span>
+          <div class="callout-content">
+            <h4>VERIDICT — Common Pitfall</h4>
+            <p>If ping fails, check Windows Firewall. By default it blocks ICMP. Run: <code style="font-family:var(--font-mono);color:var(--text-code);">netsh advfirewall firewall add rule name="Allow ICMP" protocol=icmpv4:8,any dir=in action=allow</code></p>
+          </div>
+        </div>
+
+        <!-- DAY 1 TASKS -->
+        <div class="checklist-section">
+          <div class="checklist-header">
+            <h4>📋 Day 1 Task Checklist</h4>
+            <span class="badge badge-cyan">4 tasks</span>
+          </div>
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-1_task_1">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">VirtualBox 7.x installed with Extension Pack</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Run <code style="font-family:var(--font-mono)">VBoxManage --version</code> to verify</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_2">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Windows Server 2022 VM created and boots to desktop</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Select "Desktop Experience" during install</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_3">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Ubuntu 22.04 VM created with SSH enabled</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Check: <code style="font-family:var(--font-mono)">systemctl status ssh</code></div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_4">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Both VMs can ping each other successfully</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Firewall rules adjusted if needed</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- DAY 2 -->
+      <div class="lesson-block" id="day-2">
+        <h2>
+          Developer Tools & Scripting Setup
+          <span class="day-pill">DAY 2</span>
+        </h2>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-content">
+            <h4>ATLAS — Day 2 Objective</h4>
+            <p>Install and configure VS Code, PowerShell 7, Python 3.x, Git, and Windows Terminal. Initialize a GitHub repo for all scripts you'll write throughout the 60 days.</p>
+          </div>
+        </div>
+
+        <h3>Tool 1 — VS Code</h3>
+        <p>VS Code is your primary editor for both PowerShell and Python. Install it on your <strong>host machine</strong> (your real computer) and in the Windows Server VM.</p>
+
+        <table class="tool-table">
+          <thead>
+            <tr><th>Tool</th><th>Purpose</th><th>Download</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="tool-name">VS Code</td>
+              <td class="tool-purpose">Code editor for PS + Python scripts</td>
+              <td class="tool-link"><a href="#">code.visualstudio.com</a></td>
+            </tr>
+            <tr>
+              <td class="tool-name">PowerShell 7</td>
+              <td class="tool-purpose">Cross-platform PS (not Windows PS 5.1)</td>
+              <td class="tool-link"><a href="#">github.com/PowerShell/PowerShell</a></td>
+            </tr>
+            <tr>
+              <td class="tool-name">Python 3.11+</td>
+              <td class="tool-purpose">Scripting, log parsing, automation</td>
+              <td class="tool-link"><a href="#">python.org/downloads</a></td>
+            </tr>
+            <tr>
+              <td class="tool-name">Git</td>
+              <td class="tool-purpose">Version control for all your scripts</td>
+              <td class="tool-link"><a href="#">git-scm.com</a></td>
+            </tr>
+            <tr>
+              <td class="tool-name">Windows Terminal</td>
+              <td class="tool-purpose">Modern terminal (PowerShell + CMD + WSL)</td>
+              <td class="tool-link"><a href="#">Microsoft Store</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h3>VS Code Extensions to Install</h3>
+        <p>Open VS Code → Extensions (Ctrl+Shift+X) → search and install each:</p>
+
+        <div class="code-block" data-lang="text">
+          <code>ms-vscode.powershell          → PowerShell language support
+ms-python.python              → Python language support  
+ms-python.pylance             → Python IntelliSense
+redhat.vscode-yaml            → YAML for configs
+ms-vscode-remote.remote-ssh   → SSH into your Linux VM
+eamodio.gitlens               → Enhanced Git visualization
+streetsidesoftware.code-spell-checker → Spelling in docs</code>
+        </div>
+
+        <h3>PowerShell 7 — Verify & Configure</h3>
+        <div class="code-block" data-lang="powershell">
+          <code># Open PowerShell 7 (pwsh) and verify
+$PSVersionTable
+# PSVersion should be 7.x.x
+
+# Set execution policy (for your scripts to run)
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+
+# Verify
+Get-ExecutionPolicy -Scope CurrentUser
+# Returns: RemoteSigned</code>
+        </div>
+
+        <h3>Python 3 — Verify & Configure</h3>
+        <div class="code-block" data-lang="bash">
+          <code># Verify Python installation
+python --version
+# or on some systems
+python3 --version
+# Expected: Python 3.11.x or 3.12.x
+
+# Verify pip (package manager)
+pip --version
+
+# Install virtual environment tool
+pip install virtualenv
+
+# Create a venv for this project
+python -m venv ~/techsupport-env
+
+# Activate it (Windows)
+~/techsupport-env/Scripts/activate
+
+# Activate it (Linux/Mac)
+source ~/techsupport-env/bin/activate</code>
+        </div>
+
+        <h3>GitHub Repository Setup</h3>
+        <p>All scripts you write over the next 60 days go into a GitHub repository. This doubles as a portfolio when you apply for jobs.</p>
+
+        <div class="code-block" data-lang="bash">
+          <code># Configure Git with your identity
+git config --global user.name "Your Name"
+git config --global user.email "your@email.com"
+
+# Create project folder
+mkdir ~/techsupport-scripts
+cd ~/techsupport-scripts
+
+# Initialize repo
+git init
+
+# Create a README
+echo "# TechSupport L1 — Script Library" > README.md
+echo "60-day learning plan scripts for AD, DHCP, DNS, PowerShell, Python" >> README.md
+
+# First commit
+git add .
+git commit -m "init: project setup"
+
+# Push to GitHub (create repo on github.com first)
+git remote add origin https://github.com/YOURUSERNAME/techsupport-scripts.git
+git push -u origin main</code>
+        </div>
+
+        <div class="callout callout-success">
+          <span class="callout-icon">✅</span>
+          <div class="callout-content">
+            <h4>SWIFT — Pro Tip</h4>
+            <p>Use a consistent folder structure in your repo: <code style="font-family:var(--font-mono);">/powershell/phase-X/</code> and <code style="font-family:var(--font-mono);">/python/phase-X/</code>. This makes it easy to find scripts later and looks professional to employers.</p>
+          </div>
+        </div>
+
+        <!-- DAY 2 TASKS -->
+        <div class="checklist-section">
+          <div class="checklist-header">
+            <h4>📋 Day 2 Task Checklist</h4>
+            <span class="badge badge-cyan">6 tasks</span>
+          </div>
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-1_task_5">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">VS Code installed with all 7 extensions</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Test: open a .ps1 file and confirm syntax highlighting works</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_6">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">PowerShell 7 installed, $PSVersionTable shows 7.x</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Execution policy set to RemoteSigned</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_7">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Python 3.11+ installed and accessible from terminal</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Both <code style="font-family:var(--font-mono)">python --version</code> and <code style="font-family:var(--font-mono)">pip --version</code> return results</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_8">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Git configured with your name and email</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Run <code style="font-family:var(--font-mono)">git config --list</code> to verify</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_9">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">GitHub repo created and first commit pushed</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Confirm README.md is visible on github.com</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-1_task_10">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">VS Code Remote SSH connected to Ubuntu VM</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Open a terminal in VS Code pointing to your Linux VM</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- EXAM BLOCK -->
+      <div class="exam-block">
+        <div class="exam-header">
+          <span class="exam-label">⚡ Phase Exam</span>
+          <h3>Lab Verification Script</h3>
+        </div>
+        <p>Write a PowerShell script that automatically verifies your entire lab setup is correct. This is your first real script — it tests everything from Phase 1.1. Save it as <code style="font-family:var(--font-mono);color:var(--amber)">verify-lab.ps1</code> in your GitHub repo under <code style="font-family:var(--font-mono);color:var(--amber)">/powershell/phase-1/</code>.</p>
+        <p>Your script must check and report on all of the following:</p>
+        <ol class="exam-steps">
+          <li>PowerShell version is 7.x or higher</li>
+          <li>Python is installed and version is 3.10 or higher</li>
+          <li>Git is installed and user.name is configured</li>
+          <li>VS Code is installed (check for <code style="font-family:var(--font-mono)">code</code> command in PATH)</li>
+          <li>Ping the Ubuntu VM IP — report success or failure with the IP used</li>
+          <li>Output a formatted summary: PASS / FAIL for each check with color (Green/Red)</li>
+        </ol>
+        <div style="margin-top:16px; display:flex; gap:12px;">
+          <a href="exercises.html#exam" class="btn btn-amber">View Exercise File →</a>
+          <a href="exercises.html#solution" class="btn btn-ghost">See Solution Walkthrough</a>
+        </div>
+      </div>
+
+      <!-- ─── PAGE NAVIGATION ─── -->
+      <div class="page-nav">
+        <a href="../../index.html">
+          <span class="nav-dir">← Back</span>
+          <span class="nav-title">Dashboard</span>
+        </a>
+        <a href="exercises.html" class="next">
+          <span class="nav-dir">Exercises →</span>
+          <span class="nav-title">Phase 1.1 Exercises</span>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Phase Navigation</div>
+        <div class="day-nav">
+          <a href="#day-1" class="day-nav-item active">
+            <span class="day-dot active"></span> Day 1 — Virtualization
+          </a>
+          <a href="#day-2" class="day-nav-item">
+            <span class="day-dot"></span> Day 2 — Dev Tools
+          </a>
+          <a href="exercises.html" class="day-nav-item">
+            <span class="day-dot"></span> ⚡ Exercises
+          </a>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Phase Progress</div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);">Tasks done</span>
+            <span class="progress-label" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--cyan);">0%</span>
+          </div>
+          <div class="progress-bar" data-progress-bar="phase-1-1" data-total="14">
+            <div class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <a href="exercises.html" class="btn btn-amber" style="width:100%;justify-content:center;margin-top:8px;">
+          Go to Exercises
+        </a>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Active Agents</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--cyan)"></span> ATLAS — Orchestrating</div>
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--amber)"></span> VERIDICT — Verifying content</div>
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--green)"></span> SWIFT — Optimizing scripts</div>
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--red)"></span> SENTINEL — Error guarding</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Quick Reference</div>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:0.78rem;">
+          <div style="color:var(--text-muted);">VMs needed:</div>
+          <div style="color:var(--text-secondary);">🖥️ Windows Server 2022</div>
+          <div style="color:var(--text-secondary);">🐧 Ubuntu 22.04 LTS</div>
+          <div style="margin-top:8px;color:var(--text-muted);">Key ports:</div>
+          <div style="font-family:var(--font-mono);color:var(--cyan);font-size:0.72rem;">22 — SSH (Ubuntu)</div>
+          <div style="font-family:var(--font-mono);color:var(--cyan);font-size:0.72rem;">3389 — RDP (Windows)</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../assets/js/atlas.js"></script>
+</body>
+</html>

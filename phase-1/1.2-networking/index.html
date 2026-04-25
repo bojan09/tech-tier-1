@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1.2 — Networking Fundamentals | TechSupport L1</title>
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <style>
+    body { padding-top: 60px; }
+
+    .page-hero {
+      background: linear-gradient(135deg, var(--bg-deep), rgba(99,179,237,0.05));
+      border-bottom: 1px solid var(--border-dim);
+      padding: 60px 0 50px;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero::after {
+      content: '1.2';
+      position: absolute;
+      right: 60px; bottom: -20px;
+      font-family: var(--font-mono);
+      font-size: 10rem; font-weight: 800;
+      color: var(--border-dim); line-height: 1;
+      pointer-events: none;
+    }
+
+    /* ─── CONTENT ─── */
+    .content-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+    @media(max-width:900px) { .content-layout { grid-template-columns:1fr; } }
+
+    .lesson-block { margin-bottom: 52px; scroll-margin-top: 80px; }
+    .lesson-block h2 { font-size: 1.5rem; margin-bottom: 16px; display:flex; align-items:center; gap:12px; }
+    .day-pill { font-family: var(--font-mono); font-size: 0.65rem; background: var(--bg-raised); border: 1px solid var(--border-med); padding: 4px 10px; border-radius: 20px; color: var(--text-muted); }
+    .lesson-block h3 { font-size: 1.05rem; margin: 24px 0 12px; padding-left: 12px; border-left: 2px solid var(--cyan); }
+    .lesson-block p { color: var(--text-secondary); font-size: 0.9rem; line-height: 1.75; margin-bottom: 12px; }
+    .lesson-block ul { list-style: none; padding: 0; margin-bottom: 16px; }
+    .lesson-block ul li { font-size: 0.88rem; color: var(--text-secondary); padding: 6px 0 6px 20px; position: relative; line-height: 1.6; }
+    .lesson-block ul li::before { content: '›'; position: absolute; left: 4px; color: var(--cyan); font-weight: 700; }
+
+    /* ─── OSI MODEL VISUAL ─── */
+    .osi-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 20px 0;
+    }
+    .osi-layer {
+      display: grid;
+      grid-template-columns: 80px 1fr 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-surface);
+      transition: var(--transition);
+    }
+    .osi-layer:hover { border-color: var(--border-med); background: var(--bg-raised); }
+    .osi-num {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      font-weight: 800;
+      opacity: 0.3;
+      text-align: center;
+    }
+    .osi-name { font-weight: 600; font-size: 0.9rem; }
+    .osi-examples { font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-muted); }
+    /* layer colors */
+    .osi-l7 .osi-num, .osi-l7 .osi-name { color: var(--violet); }
+    .osi-l6 .osi-num, .osi-l6 .osi-name { color: #b794f4; opacity: 0.9; }
+    .osi-l5 .osi-num, .osi-l5 .osi-name { color: var(--cyan); }
+    .osi-l4 .osi-num, .osi-l4 .osi-name { color: var(--green); }
+    .osi-l3 .osi-num, .osi-l3 .osi-name { color: var(--amber); }
+    .osi-l2 .osi-num, .osi-l2 .osi-name { color: var(--red); }
+    .osi-l1 .osi-num, .osi-l1 .osi-name { color: #fc8181; opacity: 0.8; }
+
+    /* ─── COMMAND REFERENCE ─── */
+    .cmd-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    .cmd-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .cmd-card-header {
+      padding: 10px 14px;
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--border-dim);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cmd-name { font-family: var(--font-mono); font-size: 0.82rem; color: var(--cyan); font-weight: 600; }
+    .cmd-card-body { padding: 12px 14px; }
+    .cmd-card-body p { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.5; }
+    .cmd-card-body code { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-code); }
+
+    /* ─── PORT TABLE ─── */
+    .port-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; margin: 16px 0; }
+    .port-table th { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); padding: 10px 14px; background: var(--bg-void); border-bottom: 1px solid var(--border-dim); text-align: left; }
+    .port-table td { padding: 10px 14px; border-bottom: 1px solid var(--border-dim); color: var(--text-secondary); }
+    .port-table tr:hover td { background: var(--bg-raised); }
+    .port-num { font-family: var(--font-mono); color: var(--amber); font-weight: 600; }
+
+    /* ─── SUBNET VISUAL ─── */
+    .subnet-explainer {
+      background: var(--bg-void);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      margin: 16px 0;
+    }
+    .subnet-row { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border-dim); }
+    .subnet-row:last-child { border-bottom: none; }
+    .subnet-label { color: var(--text-muted); min-width: 130px; font-size: 0.72rem; letter-spacing: 0.05em; }
+    .subnet-value { color: var(--text-code); }
+    .subnet-note { color: var(--text-muted); font-size: 0.7rem; margin-left: auto; }
+
+    /* ─── CHECKLIST ─── */
+    .checklist-section { background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); padding: 24px; margin: 24px 0; }
+    .checklist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .checklist-header h4 { font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+    .tasks-list { display: flex; flex-direction: column; gap: 8px; }
+
+    /* ─── EXAM BLOCK ─── */
+    .exam-block { background: linear-gradient(135deg, rgba(246,173,85,0.07), rgba(246,173,85,0.03)); border: 1px solid rgba(246,173,85,0.3); border-radius: var(--radius-lg); padding: 28px; margin: 32px 0; }
+    .exam-block .exam-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .exam-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--amber); background: var(--amber-glow); border: 1px solid rgba(246,173,85,0.3); padding: 4px 10px; border-radius: 20px; }
+    .exam-block h3 { font-size: 1.1rem; color: var(--amber); margin: 0; }
+    .exam-block p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; margin-bottom: 12px; }
+    .exam-steps { list-style: none; counter-reset: ec; margin: 16px 0; }
+    .exam-steps li { counter-increment: ec; display: flex; gap: 12px; padding: 10px 0; font-size: 0.87rem; color: var(--text-secondary); border-bottom: 1px solid rgba(246,173,85,0.1); align-items: flex-start; line-height: 1.6; }
+    .exam-steps li:last-child { border-bottom: none; }
+    .exam-steps li::before { content: counter(ec, decimal-leading-zero); font-family: var(--font-mono); font-size: 0.7rem; color: var(--amber); min-width: 24px; margin-top: 2px; }
+
+    /* ─── SIDEBAR ─── */
+    .sidebar { position: sticky; top: 80px; align-self: start; }
+    .sidebar-card { background: var(--bg-card); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+    .sidebar-title { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
+    .day-nav { display: flex; flex-direction: column; gap: 4px; }
+    .day-nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-secondary); text-decoration: none; transition: var(--transition); }
+    .day-nav-item:hover { background: var(--bg-hover); color: var(--cyan); }
+    .day-nav-item.active { background: var(--cyan-glow); color: var(--cyan); border: 1px solid rgba(99,179,237,0.2); }
+    .day-dot { width: 6px; height: 6px; border-radius: 50%; border: 1.5px solid var(--border-med); flex-shrink: 0; }
+    .day-dot.active { background: var(--cyan); border-color: var(--cyan); }
+  </style>
+</head>
+<body data-phase-id="phase-1-2">
+
+  <nav class="top-nav">
+    <div class="nav-logo"><div class="dot"></div>TECHSUPPORT::L1</div>
+    <ul class="nav-links">
+      <li><a href="../../index.html">⌂ Dashboard</a></li>
+      <li><a href="../1.1-lab-setup/index.html">1.1 Lab Setup</a></li>
+      <li><a href="index.html" class="active">1.2 Networking</a></li>
+    </ul>
+    <a href="exercises.html" class="btn btn-amber" style="font-size:0.72rem;">⚡ Exercises</a>
+  </nav>
+
+  <section class="page-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../../index.html">Dashboard</a>
+        <span class="sep">/</span>
+        <a href="../1.1-lab-setup/index.html">Phase 1</a>
+        <span class="sep">/</span>
+        <span style="color:var(--text-primary);">1.2 Networking Fundamentals</span>
+      </div>
+      <h1 class="animate-in">Networking <span style="color:var(--cyan);">Fundamentals</span></h1>
+      <p class="animate-in-delay-1" style="color:var(--text-secondary);max-width:600px;font-size:0.95rem;line-height:1.7;margin-top:12px;">OSI model, TCP/IP, subnetting, and the key diagnostic CLI tools every Level 1 tech uses every single day. This is the vocabulary of your entire career.</p>
+      <div class="hero-meta animate-in-delay-2" style="margin-top:20px;">
+        <span class="badge badge-green">Days 3–6</span>
+        <span class="badge badge-cyan">2 hrs/day</span>
+        <span class="badge badge-violet">TCP/IP</span>
+        <span class="badge badge-cyan">CLI</span>
+        <span class="badge badge-amber">Subnetting</span>
+        <div class="agent-tag" style="margin-left:auto;"><span class="agent-dot" style="background:var(--amber)"></span>VERIDICT verified</div>
+      </div>
+    </div>
+  </section>
+
+  <div style="background:var(--bg-deep);border-bottom:1px solid var(--border-dim);padding:12px 24px;">
+    <div style="max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;">
+      <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Phase 1.2 Progress</span>
+      <div class="progress-bar" style="flex:1;" data-progress-bar="phase-1-2" data-total="16">
+        <div class="progress-fill" style="width:0%"></div>
+      </div>
+      <span class="progress-label" style="font-family:var(--font-mono);font-size:0.75rem;font-weight:600;color:var(--cyan);min-width:36px;text-align:right;">0%</span>
+    </div>
+  </div>
+
+  <div class="content-layout">
+    <main>
+
+      <!-- DAY 3: OSI MODEL -->
+      <div class="lesson-block" id="day-3">
+        <h2>The OSI Model <span class="day-pill">DAY 3</span></h2>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-content">
+            <h4>ATLAS — Day 3 Objective</h4>
+            <p>Memorize the 7 OSI layers and know exactly what protocols live at each layer. When a ticket says "Layer 3 issue" — you must know immediately what that means without thinking.</p>
+          </div>
+        </div>
+
+        <h3>Why the OSI Model Matters in Support</h3>
+        <p>The OSI (Open Systems Interconnection) model is your mental framework for diagnosing ANY network problem. When something breaks, you start at Layer 1 (is it plugged in?) and work up. Every tool, protocol, and error message maps to a layer. "It's a Layer 8 problem" is IT humor for user error.</p>
+
+        <div class="osi-stack">
+          <div class="osi-layer osi-l7">
+            <div class="osi-num">7</div>
+            <div class="osi-name">Application</div>
+            <div class="osi-examples">HTTP, HTTPS, DNS, SMTP, FTP, SSH, RDP</div>
+          </div>
+          <div class="osi-layer osi-l6">
+            <div class="osi-num">6</div>
+            <div class="osi-name">Presentation</div>
+            <div class="osi-examples">TLS/SSL, JPEG, MPEG, ASCII encoding</div>
+          </div>
+          <div class="osi-layer osi-l5">
+            <div class="osi-num">5</div>
+            <div class="osi-name">Session</div>
+            <div class="osi-examples">NetBIOS, SMB sessions, RPC</div>
+          </div>
+          <div class="osi-layer osi-l4">
+            <div class="osi-num">4</div>
+            <div class="osi-name">Transport</div>
+            <div class="osi-examples">TCP (reliable), UDP (fast), port numbers</div>
+          </div>
+          <div class="osi-layer osi-l3">
+            <div class="osi-num">3</div>
+            <div class="osi-name">Network</div>
+            <div class="osi-examples">IP, ICMP (ping), routing, subnetting</div>
+          </div>
+          <div class="osi-layer osi-l2">
+            <div class="osi-num">2</div>
+            <div class="osi-name">Data Link</div>
+            <div class="osi-examples">Ethernet, MAC addresses, ARP, switches</div>
+          </div>
+          <div class="osi-layer osi-l1">
+            <div class="osi-num">1</div>
+            <div class="osi-name">Physical</div>
+            <div class="osi-examples">Cables, NICs, hubs, signals, connectors</div>
+          </div>
+        </div>
+
+        <div class="callout callout-warning">
+          <span class="callout-icon">🧠</span>
+          <div class="callout-content">
+            <h4>Memory Trick</h4>
+            <p><strong>"Please Do Not Throw Sausage Pizza Away"</strong> — Physical, Data Link, Network, Transport, Session, Presentation, Application (bottom to top). Write it on a sticky note until it's automatic.</p>
+          </div>
+        </div>
+
+        <h3>TCP vs. UDP — The Core Difference</h3>
+        <p>These are the two transport protocols at Layer 4. You'll encounter them constantly when troubleshooting.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0;">
+          <div class="card">
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--green);font-weight:700;margin-bottom:10px;">TCP — Transmission Control Protocol</div>
+            <ul style="list-style:none;padding:0;">
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">✓ Connection-oriented (handshake first)</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">✓ Guaranteed delivery (ACK/retransmit)</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">✓ Ordered packets</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;">Use: HTTP, SSH, SMTP, FTP</li>
+            </ul>
+          </div>
+          <div class="card">
+            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--amber);font-weight:700;margin-bottom:10px;">UDP — User Datagram Protocol</div>
+            <ul style="list-style:none;padding:0;">
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">• Connectionless (fire and forget)</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">• No delivery guarantee</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;border-bottom:1px solid var(--border-dim);">• Faster, lower overhead</li>
+              <li style="font-size:0.82rem;color:var(--text-secondary);padding:4px 0;">Use: DNS, DHCP, VoIP, streaming</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="checklist-header">
+            <h4>📋 Day 3 Checkpoint</h4>
+            <span class="badge badge-cyan">3 tasks</span>
+          </div>
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_1">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Can recite all 7 OSI layers without looking (both directions)</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Quiz yourself: say the layers out loud and name 2 protocols per layer</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_2">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Can explain the difference between TCP and UDP from memory</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Be able to say: "I'd use TCP for X because... and UDP for Y because..."</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_3">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Know which layer each of these belong to: IP, DNS, ping, MAC, TLS, ports</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">IP=L3, DNS=L7, ping=L3(ICMP), MAC=L2, TLS=L6, ports=L4</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- DAY 4: IP & SUBNETTING -->
+      <div class="lesson-block" id="day-4">
+        <h2>IP Addressing & Subnetting <span class="day-pill">DAY 4</span></h2>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-content">
+            <h4>ATLAS — Day 4 Objective</h4>
+            <p>Understand IPv4 addressing, CIDR notation, and how to calculate network/broadcast addresses. Know the private IP ranges by heart. Subnetting questions appear in every Level 1 interview.</p>
+          </div>
+        </div>
+
+        <h3>IPv4 Address Structure</h3>
+        <p>An IPv4 address is 32 bits, written as 4 octets (8 bits each) separated by dots. Each octet ranges from 0–255.</p>
+
+        <div class="subnet-explainer">
+          <div class="subnet-row">
+            <span class="subnet-label">Address:</span>
+            <span class="subnet-value">192.168.1.50</span>
+            <span class="subnet-note">your host's IP</span>
+          </div>
+          <div class="subnet-row">
+            <span class="subnet-label">Subnet Mask:</span>
+            <span class="subnet-value">255.255.255.0</span>
+            <span class="subnet-note">= /24 in CIDR</span>
+          </div>
+          <div class="subnet-row">
+            <span class="subnet-label">Network Address:</span>
+            <span class="subnet-value">192.168.1.0</span>
+            <span class="subnet-note">first address (unusable)</span>
+          </div>
+          <div class="subnet-row">
+            <span class="subnet-label">Broadcast:</span>
+            <span class="subnet-value">192.168.1.255</span>
+            <span class="subnet-note">last address (unusable)</span>
+          </div>
+          <div class="subnet-row">
+            <span class="subnet-label">Usable Hosts:</span>
+            <span class="subnet-value">192.168.1.1 – 192.168.1.254</span>
+            <span class="subnet-note">254 hosts total</span>
+          </div>
+          <div class="subnet-row">
+            <span class="subnet-label">Default Gateway:</span>
+            <span class="subnet-value">192.168.1.1</span>
+            <span class="subnet-note">usually first usable</span>
+          </div>
+        </div>
+
+        <h3>Private IP Ranges (RFC 1918) — Memorize These</h3>
+        <table class="port-table">
+          <thead><tr><th>Range</th><th>CIDR</th><th>Hosts</th><th>Common Use</th></tr></thead>
+          <tbody>
+            <tr><td class="port-num">10.0.0.0 – 10.255.255.255</td><td>10.0.0.0/8</td><td>16.7M</td><td>Large enterprises</td></tr>
+            <tr><td class="port-num">172.16.0.0 – 172.31.255.255</td><td>172.16.0.0/12</td><td>1.05M</td><td>Medium enterprise</td></tr>
+            <tr><td class="port-num">192.168.0.0 – 192.168.255.255</td><td>192.168.0.0/16</td><td>65,534</td><td>Small offices, home</td></tr>
+            <tr><td class="port-num">127.0.0.1</td><td>127.0.0.0/8</td><td>—</td><td>Loopback (localhost)</td></tr>
+            <tr><td class="port-num">169.254.x.x</td><td>169.254.0.0/16</td><td>—</td><td>APIPA — DHCP failure!</td></tr>
+          </tbody>
+        </table>
+
+        <div class="callout callout-danger">
+          <span class="callout-icon">🚨</span>
+          <div class="callout-content">
+            <h4>VERIDICT — Critical Support Flag</h4>
+            <p>If a user has a <strong>169.254.x.x</strong> address, their machine failed to get a DHCP lease. This is one of the most common Level 1 tickets. The fix: <code style="font-family:var(--font-mono);color:var(--text-code)">ipconfig /release</code> then <code style="font-family:var(--font-mono);color:var(--text-code)">ipconfig /renew</code>. If it persists, check DHCP server availability.</p>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="checklist-header">
+            <h4>📋 Day 4 Checkpoint</h4>
+            <span class="badge badge-cyan">4 tasks</span>
+          </div>
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_4">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Know all 3 private IP ranges and their CIDR notation from memory</div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_5">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Given 192.168.10.75/24 — can identify: network, broadcast, usable range, gateway</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Answer: Net=192.168.10.0, BC=192.168.10.255, Range=.1–.254, GW usually .1</div>
+              </div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_6">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Know what 169.254.x.x means and the immediate fix command</div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_7">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Run ipconfig on Windows and ip addr on Ubuntu — understand every line of output</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- DAYS 5-6: DIAGNOSTIC COMMANDS -->
+      <div class="lesson-block" id="day-5">
+        <h2>Diagnostic CLI Commands <span class="day-pill">DAYS 5–6</span></h2>
+
+        <div class="callout callout-info">
+          <span class="callout-icon">ℹ️</span>
+          <div class="callout-content">
+            <h4>ATLAS — Days 5–6 Objective</h4>
+            <p>Master the 6 core network diagnostic commands. You will use every one of these on Day 1 of any real tech support job. Practice each in both Windows and Linux until the syntax is automatic.</p>
+          </div>
+        </div>
+
+        <h3>Essential Network Diagnostic Commands</h3>
+
+        <div class="cmd-grid">
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">ipconfig / ip addr</span>
+              <span class="badge badge-green">Layer 3</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>View IP configuration. First command in ANY network troubleshoot.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows
+ipconfig /all
+ipconfig /release
+ipconfig /renew
+ipconfig /flushdns
+
+# Linux
+ip addr show
+ip route show
+nmcli device show</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">ping</span>
+              <span class="badge badge-amber">ICMP</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>Test Layer 3 reachability. Tests if a host can be reached via ICMP echo.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows (-n = count, -t = continuous)
+ping 8.8.8.8
+ping -n 5 192.168.1.1
+ping -t google.com
+
+# Linux (-c = count)
+ping -c 4 8.8.8.8
+ping -c 3 192.168.56.10</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">traceroute / tracert</span>
+              <span class="badge badge-cyan">Routing</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>Shows the path packets take — each hop (router) to the destination.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows
+tracert 8.8.8.8
+tracert -d 8.8.8.8   # skip DNS
+
+# Linux
+traceroute 8.8.8.8
+traceroute -n 8.8.8.8</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">nslookup / dig</span>
+              <span class="badge badge-violet">DNS</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>Query DNS — resolve names to IPs and vice versa. Critical for DNS troubleshooting.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows
+nslookup google.com
+nslookup 8.8.8.8         # reverse
+
+# Linux (dig preferred)
+dig google.com
+dig -x 8.8.8.8           # reverse
+dig @8.8.8.8 google.com  # use specific DNS</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">netstat / ss</span>
+              <span class="badge badge-green">Layer 4</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>Show active connections and listening ports. Used for port conflict diagnosis.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows
+netstat -an        # all connections
+netstat -b         # show process name
+netstat -ano | findstr :80
+
+# Linux (ss is modern replacement)
+ss -tulnp          # TCP/UDP listening
+ss -an | grep :22</code>
+              </div>
+            </div>
+          </div>
+
+          <div class="cmd-card">
+            <div class="cmd-card-header">
+              <span class="cmd-name">arp</span>
+              <span class="badge badge-red">Layer 2</span>
+            </div>
+            <div class="cmd-card-body">
+              <p>View/manage ARP cache — maps IP addresses to MAC addresses on your local network.</p>
+              <div class="code-block" data-lang="text" style="padding:10px 12px;font-size:0.75rem;">
+                <code># Windows
+arp -a           # view all entries
+arp -d *         # clear cache
+
+# Linux
+arp -n           # view ARP table
+ip neigh show    # modern equivalent</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Common Port Numbers — Know These Cold</h3>
+        <table class="port-table">
+          <thead><tr><th>Port</th><th>Protocol</th><th>Service</th><th>Support Relevance</th></tr></thead>
+          <tbody>
+            <tr><td class="port-num">22</td><td>TCP</td><td>SSH</td><td>Remote Linux access</td></tr>
+            <tr><td class="port-num">23</td><td>TCP</td><td>Telnet</td><td>Insecure — should NOT be open</td></tr>
+            <tr><td class="port-num">25</td><td>TCP</td><td>SMTP</td><td>Email sending (outbound)</td></tr>
+            <tr><td class="port-num">53</td><td>TCP/UDP</td><td>DNS</td><td>Name resolution — check if blocked</td></tr>
+            <tr><td class="port-num">67/68</td><td>UDP</td><td>DHCP</td><td>IP assignment — server/client</td></tr>
+            <tr><td class="port-num">80</td><td>TCP</td><td>HTTP</td><td>Web (unencrypted)</td></tr>
+            <tr><td class="port-num">443</td><td>TCP</td><td>HTTPS</td><td>Web (encrypted)</td></tr>
+            <tr><td class="port-num">389</td><td>TCP</td><td>LDAP</td><td>Active Directory queries</td></tr>
+            <tr><td class="port-num">636</td><td>TCP</td><td>LDAPS</td><td>Secure LDAP</td></tr>
+            <tr><td class="port-num">3389</td><td>TCP</td><td>RDP</td><td>Remote Desktop to Windows</td></tr>
+            <tr><td class="port-num">445</td><td>TCP</td><td>SMB</td><td>Windows file sharing</td></tr>
+            <tr><td class="port-num">88</td><td>TCP/UDP</td><td>Kerberos</td><td>AD authentication — critical!</td></tr>
+          </tbody>
+        </table>
+
+        <div class="checklist-section">
+          <div class="checklist-header">
+            <h4>📋 Days 5–6 Checkpoint</h4>
+            <span class="badge badge-cyan">5 tasks</span>
+          </div>
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_8">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Ran all 6 diagnostic commands on both Windows and Linux VMs</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Document what each output section means in your notes</div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_9">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Used nslookup and dig to resolve 3 different domains</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Try google.com, your Windows Server name, and a made-up name (should fail)</div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_10">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Can identify which service is using port 3389 using netstat</div><div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;"><code style="font-family:var(--font-mono)">netstat -ano | findstr :3389</code></div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_11">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Know port numbers for: SSH, DNS, DHCP, HTTP, HTTPS, RDP, Kerberos without looking</div></div>
+            </div>
+            <div class="task-item" data-task-id="phase-1-2_task_12">
+              <div class="task-checkbox"></div>
+              <div><div class="task-label" style="font-size:0.88rem;font-weight:500;">Traced a route to 8.8.8.8 and identified the first hop (your gateway)</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- EXAM BLOCK -->
+      <div class="exam-block">
+        <div class="exam-header">
+          <span class="exam-label">⚡ Phase Exam</span>
+          <h3>Network Triage — 3 Simulated Failures</h3>
+        </div>
+        <p>Diagnose 3 simulated network failure scenarios in your lab. For each one, document: what diagnostic command revealed the problem, what the root cause was, and the fix you applied. Write your findings in a text file called <code style="font-family:var(--font-mono);color:var(--amber)">network-triage-report.txt</code> in your repo.</p>
+        <p>The 3 scenarios are detailed in the exercises file, but here's what each requires:</p>
+        <ol class="exam-steps">
+          <li><strong>Scenario A:</strong> A VM has a 169.254.x.x address — diagnose and fix the DHCP issue</li>
+          <li><strong>Scenario B:</strong> DNS resolution fails for a domain — identify which layer is failing and why</li>
+          <li><strong>Scenario C:</strong> Can ping by IP but not by hostname — trace the resolution failure path</li>
+          <li>For each scenario: state which OSI layer was at fault</li>
+          <li>Document all commands run and their output in your report file</li>
+        </ol>
+        <div style="margin-top:16px;">
+          <a href="exercises.html#exam" class="btn btn-amber">Go to Exercises →</a>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;padding-top:8px;gap:16px;margin-top:32px;border-top:1px solid var(--border-dim);">
+        <a href="../1.1-lab-setup/index.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+          <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">← Previous</span>
+          <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Phase 1.1 — Lab Setup</span>
+        </a>
+        <a href="exercises.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);text-align:right;margin-left:auto;" onmouseover="this.style.borderColor='var(--amber)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+          <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Exercises →</span>
+          <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Phase 1.2 Exercises</span>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- ─── SIDEBAR ─── -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Phase Navigation</div>
+        <div class="day-nav">
+          <a href="#day-3" class="day-nav-item active"><span class="day-dot active"></span> Day 3 — OSI Model</a>
+          <a href="#day-4" class="day-nav-item"><span class="day-dot"></span> Day 4 — IP & Subnetting</a>
+          <a href="#day-5" class="day-nav-item"><span class="day-dot"></span> Days 5–6 — CLI Tools</a>
+          <a href="exercises.html" class="day-nav-item"><span class="day-dot"></span> ⚡ Exercises</a>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Phase Progress</div>
+        <div style="margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-family:var(--font-mono);font-size:0.7rem;color:var(--text-muted);">Tasks done</span>
+            <span class="progress-label" style="font-family:var(--font-mono);font-size:0.72rem;color:var(--cyan);">0%</span>
+          </div>
+          <div class="progress-bar" data-progress-bar="phase-1-2" data-total="16">
+            <div class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+        <a href="exercises.html" class="btn btn-amber" style="width:100%;justify-content:center;margin-top:8px;">Go to Exercises</a>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Quick Cheat Sheet</div>
+        <div style="font-family:var(--font-mono);font-size:0.72rem;">
+          <div style="color:var(--text-muted);margin-bottom:6px;">Key commands:</div>
+          <div style="color:var(--cyan);padding:3px 0;">ipconfig /all</div>
+          <div style="color:var(--cyan);padding:3px 0;">ipconfig /flushdns</div>
+          <div style="color:var(--cyan);padding:3px 0;">nslookup &lt;host&gt;</div>
+          <div style="color:var(--cyan);padding:3px 0;">tracert &lt;host&gt;</div>
+          <div style="color:var(--cyan);padding:3px 0;">netstat -an</div>
+          <div style="color:var(--cyan);padding:3px 0;">arp -a</div>
+          <div style="color:var(--text-muted);margin-top:10px;margin-bottom:6px;">Panic check:</div>
+          <div style="color:var(--red);padding:3px 0;">169.254.x.x = DHCP fail</div>
+          <div style="color:var(--amber);padding:3px 0;">127.0.0.1 = loopback</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Active Agents</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--cyan)"></span> ATLAS — Orchestrating</div>
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--amber)"></span> VERIDICT — Content accuracy</div>
+          <div class="agent-tag"><span class="agent-dot" style="background:var(--violet)"></span> NOVA — Visual design</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="../../assets/js/atlas.js"></script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 1.2 Exercises — Networking | TechSupport L1</title>
+  <link rel="stylesheet" href="../../assets/css/global.css" />
+  <style>
+    body { padding-top: 60px; }
+
+    .exercises-hero {
+      background: linear-gradient(135deg, rgba(99,179,237,0.08), var(--bg-deep));
+      border-bottom: 1px solid rgba(99,179,237,0.2);
+      padding: 50px 0 40px;
+      position: relative;
+      overflow: hidden;
+    }
+    .exercises-hero::after {
+      content: '🌐';
+      position: absolute; right: 80px; top: 50%;
+      transform: translateY(-50%);
+      font-size: 7rem; opacity: 0.06; pointer-events: none;
+    }
+
+    .exercises-grid {
+      max-width: 1200px; margin: 0 auto;
+      padding: 48px 24px; display: grid; gap: 32px;
+    }
+
+    /* ─── EXERCISE CARD ─── */
+    .exercise-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+    .exercise-header {
+      padding: 24px 28px 0;
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 16px;
+    }
+    .exercise-number {
+      font-family: var(--font-mono); font-size: 0.65rem;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--text-muted); margin-bottom: 6px;
+    }
+    .exercise-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 4px; }
+    .exercise-body { padding: 20px 28px 28px; }
+    .exercise-body p { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.7; margin-bottom: 16px; }
+    .exercise-body h4 {
+      font-size: 0.85rem; color: var(--text-primary);
+      margin: 20px 0 10px; display: flex; align-items: center; gap: 8px;
+    }
+    .exercise-body h4::before { content: ''; display: block; width: 12px; height: 2px; background: var(--cyan); }
+    .exercise-body ul { list-style: none; padding: 0; margin-bottom: 14px; }
+    .exercise-body ul li { font-size: 0.85rem; color: var(--text-secondary); padding: 5px 0 5px 18px; position: relative; line-height: 1.6; }
+    .exercise-body ul li::before { content: '›'; position: absolute; left: 4px; color: var(--cyan); font-weight: 700; }
+
+    /* difficulty */
+    .difficulty { display: flex; gap: 4px; align-items: center; }
+    .diff-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--border-med); }
+    .diff-dot.filled { background: var(--amber); border-color: var(--amber); }
+
+    /* solution toggle */
+    .solution-toggle { background: var(--bg-surface); border-top: 1px solid var(--border-dim); overflow: hidden; }
+    .solution-btn {
+      width: 100%; padding: 14px 28px;
+      background: transparent; border: none; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 0.75rem;
+      color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.1em; transition: var(--transition); text-align: left;
+    }
+    .solution-btn:hover { background: var(--bg-raised); color: var(--cyan); }
+    .solution-btn .arrow { margin-left: auto; transition: transform 0.3s ease; }
+    .solution-btn.open .arrow { transform: rotate(180deg); }
+    .solution-content {
+      display: none; padding: 20px 28px 28px;
+      border-top: 1px solid var(--border-dim);
+      background: var(--bg-void);
+    }
+    .solution-content.visible { display: block; }
+    .solution-content p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.7; margin-bottom: 12px; }
+
+    /* task items */
+    .checklist-section { background: var(--bg-surface); border: 1px solid var(--border-dim); border-radius: var(--radius-lg); padding: 20px; margin: 20px 0 0; }
+    .checklist-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .checklist-header h4 { font-size: 0.88rem; }
+    .tasks-list { display: flex; flex-direction: column; gap: 8px; }
+
+    /* scenario boxes */
+    .scenario-box {
+      border: 1px solid var(--border-med);
+      border-radius: var(--radius-md);
+      overflow: hidden; margin: 16px 0;
+    }
+    .scenario-header {
+      padding: 12px 16px;
+      background: var(--bg-raised);
+      border-bottom: 1px solid var(--border-dim);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .scenario-letter {
+      font-family: var(--font-mono); font-size: 1rem; font-weight: 800;
+      color: var(--cyan); min-width: 28px;
+    }
+    .scenario-body { padding: 16px; }
+    .scenario-body p { color: var(--text-secondary); font-size: 0.85rem; line-height: 1.65; margin-bottom: 8px; }
+
+    /* exam section */
+    .exam-section {
+      background: linear-gradient(135deg, rgba(246,173,85,0.06), rgba(246,173,85,0.02));
+      border: 2px solid rgba(246,173,85,0.3);
+      border-radius: var(--radius-xl); overflow: hidden;
+    }
+    .exam-section-header {
+      background: rgba(246,173,85,0.1);
+      border-bottom: 1px solid rgba(246,173,85,0.2);
+      padding: 24px 28px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .exam-section-body { padding: 28px; }
+    .exam-requirement {
+      display: flex; gap: 12px; padding: 14px 0;
+      border-bottom: 1px solid rgba(246,173,85,0.1);
+      align-items: flex-start;
+    }
+    .exam-requirement:last-of-type { border-bottom: none; }
+    .req-num { font-family: var(--font-mono); font-size: 0.8rem; color: var(--amber); min-width: 28px; font-weight: 700; }
+    .req-text { font-size: 0.87rem; color: var(--text-secondary); line-height: 1.6; flex: 1; }
+    .req-text code { font-family: var(--font-mono); color: var(--text-code); font-size: 0.8rem; }
+    .req-done {
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 5px; border: 2px solid rgba(246,173,85,0.3);
+      cursor: pointer; transition: var(--transition);
+      display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    }
+    .task-item.completed .req-done { background: var(--amber); border-color: var(--amber); }
+    .task-item.completed .req-done::after { content: '✓'; font-size: 11px; color: var(--bg-void); font-weight: 700; }
+
+    .completion-banner {
+      background: linear-gradient(135deg, rgba(104,211,145,0.1), rgba(104,211,145,0.05));
+      border: 1px solid rgba(104,211,145,0.3);
+      border-radius: var(--radius-lg); padding: 24px 28px;
+      display: flex; align-items: center; gap: 16px;
+    }
+    .completion-banner h3 { font-size: 1rem; color: var(--green); margin-bottom: 4px; }
+    .completion-banner p { font-size: 0.83rem; color: var(--text-secondary); }
+  </style>
+</head>
+<body data-phase-id="phase-1-2-exercises">
+
+  <nav class="top-nav">
+    <div class="nav-logo"><div class="dot"></div>TECHSUPPORT::L1</div>
+    <ul class="nav-links">
+      <li><a href="../../index.html">⌂ Dashboard</a></li>
+      <li><a href="index.html">1.2 Lesson</a></li>
+      <li><a href="#" class="active">1.2 Exercises</a></li>
+    </ul>
+    <span class="badge badge-green" style="font-size:0.7rem;">Phase 1 Complete After This</span>
+  </nav>
+
+  <section class="exercises-hero">
+    <div class="container">
+      <div class="breadcrumb">
+        <a href="../../index.html">Dashboard</a>
+        <span class="sep">/</span>
+        <a href="index.html">Phase 1.2</a>
+        <span class="sep">/</span>
+        <span style="color:var(--text-primary);">Exercises</span>
+      </div>
+      <h1 class="animate-in">Phase 1.2 <span style="color:var(--cyan);">Exercises</span></h1>
+      <p class="animate-in-delay-1" style="color:var(--text-secondary);max-width:600px;font-size:0.95rem;line-height:1.7;margin-top:12px;">
+        Four hands-on exercises covering OSI mapping, subnetting math, command mastery, and a scripted triage exam.
+        Completing this phase means Phase 1 is done — Phase 2 (Active Directory) begins next.
+      </p>
+      <div class="hero-meta animate-in-delay-2" style="margin-top:20px;">
+        <span class="badge badge-amber">4 Exercises</span>
+        <span class="badge badge-red">1 Exam</span>
+        <span class="badge badge-violet">PowerShell</span>
+        <span class="badge badge-cyan">Python</span>
+        <span class="badge badge-cyan">Bash</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="exercises-grid">
+
+    <!-- EXERCISE 1: OSI MAPPING -->
+    <div class="exercise-card animate-in-delay-1">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 01 · Conceptual · Day 3</div>
+          <div class="exercise-title">OSI Layer Mapping Challenge</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-cyan">Theory</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Beginner</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>For each item below, identify the correct OSI layer number (1–7) and write a one-sentence explanation of WHY it belongs there. Write your answers in a file called <code style="font-family:var(--font-mono);color:var(--text-code)">osi-mapping.txt</code> in your notes folder.</p>
+
+        <h4>Map Each Item to its OSI Layer</h4>
+        <div class="code-block" data-lang="text">
+          <code>01. An Ethernet cable connecting a PC to a switch
+02. A MAC address on a network interface card
+03. An IP address assigned to a server
+04. A TCP SYN packet initiating a connection
+05. An SSL/TLS certificate encrypting web traffic
+06. An HTTP GET request to a web server
+07. An ICMP echo request (ping)
+08. ARP resolving an IP to a MAC address
+09. A DNS query for "google.com"
+10. A TCP port number (e.g., port 443)
+11. NetBIOS session establishment
+12. A fiber optic cable transmitting light pulses</code>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:12px;">
+          <span class="callout-icon">💡</span>
+          <div class="callout-content">
+            <h4>Self-Check Answers</h4>
+            <p>01=L1, 02=L2, 03=L3, 04=L4, 05=L6, 06=L7, 07=L3, 08=L2, 09=L7, 10=L4, 11=L5, 12=L1. Score yourself — anything below 10/12 means re-read Day 3.</p>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_13">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 01 complete — scored 10/12 or better on OSI mapping</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">File saved to your notes folder</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 2: SUBNETTING -->
+    <div class="exercise-card animate-in-delay-2">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 02 · Math · Day 4</div>
+          <div class="exercise-title">Subnetting Worksheet</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-amber">Subnetting</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Intermediate</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>For each IP/CIDR below, calculate the network address, broadcast address, usable host range, and total usable hosts. Write answers in <code style="font-family:var(--font-mono);color:var(--text-code)">subnetting-answers.txt</code>.</p>
+
+        <div class="code-block" data-lang="text">
+          <code>1.  10.0.0.1/8
+2.  172.16.50.200/16
+3.  192.168.1.100/24
+4.  192.168.10.75/25
+5.  10.10.10.50/30    ← hint: only 2 usable hosts — used for point-to-point links</code>
+        </div>
+
+        <h4>Answer Template</h4>
+        <div class="code-block" data-lang="text">
+          <code>IP/CIDR: 192.168.1.100/24
+Network Address : 192.168.1.0
+Broadcast       : 192.168.1.255
+Usable Range    : 192.168.1.1 – 192.168.1.254
+Usable Hosts    : 254</code>
+        </div>
+
+        <div class="callout callout-warning">
+          <span class="callout-icon">🧮</span>
+          <div class="callout-content">
+            <h4>Subnetting Formula</h4>
+            <p>Usable hosts = 2^(32 - prefix) - 2. The -2 removes network and broadcast addresses. For /30: 2^2 - 2 = 2 usable hosts. For /24: 2^8 - 2 = 254.</p>
+          </div>
+        </div>
+
+        <div class="checklist-section">
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_14">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 02 complete — all 5 subnets calculated correctly</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Answers: (1) Net=10.0.0.0, BC=10.255.255.255, Hosts=16M / (4) Net=192.168.10.0, BC=192.168.10.127, Range=.1–.126, Hosts=126 / (5) Net=10.10.10.48, BC=10.10.10.51, Range=.49–.50, Hosts=2</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 3: PS NETWORK AUDIT -->
+    <div class="exercise-card animate-in-delay-3">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 03 · PowerShell · Day 5</div>
+          <div class="exercise-title">Network Audit Script</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-violet">PowerShell</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Intermediate</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>Build a PowerShell script that performs a quick network audit on the local machine. Saves output to a timestamped log file. This is the kind of script a real L1 tech would run at the start of a support session.</p>
+
+        <h4>Script Requirements</h4>
+        <ul>
+          <li>Display all IPv4 adapters, their IPs, subnet masks, and gateway</li>
+          <li>Show DNS server IPs in use</li>
+          <li>Run a DNS lookup for <code style="font-family:var(--font-mono);color:var(--text-code)">google.com</code> and display resolved IPs</li>
+          <li>Ping the default gateway 3 times — report avg latency or FAIL</li>
+          <li>List all TCP ports currently in LISTENING state</li>
+          <li>Save all output to <code style="font-family:var(--font-mono);color:var(--text-code)">network-audit-YYYYMMDD-HHmm.txt</code></li>
+        </ul>
+
+        <h4>Starter Script</h4>
+        <div class="code-block" data-lang="powershell">
+          <code># network-audit.ps1
+# Exercise 03 — Phase 1.2 | Agent: SWIFT
+$timestamp = Get-Date -Format "yyyyMMdd-HHmm"
+$logFile   = "network-audit-$timestamp.txt"
+
+function Write-Log($msg) {
+    $msg | Tee-Object -FilePath $logFile -Append
+}
+
+Write-Log "===== NETWORK AUDIT — $(Get-Date) ====="
+Write-Log ""
+
+# TODO: Section 1 — Network Adapters
+# Hint: Get-NetIPConfiguration | Where-Object {$_.IPv4Address}
+
+# TODO: Section 2 — DNS Servers
+# Hint: Get-DnsClientServerAddress -AddressFamily IPv4
+
+# TODO: Section 3 — DNS Lookup
+# Hint: Resolve-DnsName google.com
+
+# TODO: Section 4 — Gateway Ping
+# Hint: Get-NetIPConfiguration to find gateway, then Test-Connection
+
+# TODO: Section 5 — Listening Ports
+# Hint: Get-NetTCPConnection -State Listen | Sort-Object LocalPort</code>
+        </div>
+
+        <div class="checklist-section">
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_15">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 03 complete — script runs and produces a timestamped log file</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Committed to /powershell/phase-1/ in your GitHub repo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle">
+        <button class="solution-btn" onclick="toggleSolution(this)">
+          <span>🔓</span> Show Solution
+          <span class="arrow">▼</span>
+        </button>
+        <div class="solution-content">
+          <div class="code-block" data-lang="powershell">
+            <code># network-audit.ps1 — FULL SOLUTION
+$timestamp = Get-Date -Format "yyyyMMdd-HHmm"
+$logFile   = "network-audit-$timestamp.txt"
+$output    = @()
+
+function W($msg) { Write-Host $msg; $output += $msg }
+
+W "===== NETWORK AUDIT — $(Get-Date) ====="
+W ""
+
+# Section 1: Adapters
+W "--- NETWORK ADAPTERS ---"
+Get-NetIPConfiguration | Where-Object {$_.IPv4Address} | ForEach-Object {
+    W ("Adapter   : " + $_.InterfaceAlias)
+    W ("IP        : " + $_.IPv4Address.IPAddress)
+    W ("Prefix    : /" + $_.IPv4Address.PrefixLength)
+    W ("Gateway   : " + $_.IPv4DefaultGateway.NextHop)
+    W ""
+}
+
+# Section 2: DNS Servers
+W "--- DNS SERVERS ---"
+Get-DnsClientServerAddress -AddressFamily IPv4 |
+    Where-Object {$_.ServerAddresses} |
+    ForEach-Object { W ($_.InterfaceAlias + ": " + ($_.ServerAddresses -join ", ")) }
+W ""
+
+# Section 3: DNS Lookup
+W "--- DNS LOOKUP: google.com ---"
+try {
+    Resolve-DnsName google.com -Type A |
+        Where-Object {$_.Type -eq "A"} |
+        ForEach-Object { W ("  " + $_.IPAddress) }
+} catch { W "  DNS lookup FAILED" }
+W ""
+
+# Section 4: Gateway Ping
+W "--- GATEWAY PING ---"
+$gw = (Get-NetIPConfiguration | Where-Object {$_.IPv4DefaultGateway}).IPv4DefaultGateway.NextHop | Select-Object -First 1
+if ($gw) {
+    $ping = Test-Connection $gw -Count 3 -ErrorAction SilentlyContinue
+    if ($ping) {
+        $avg = [Math]::Round(($ping.ResponseTime | Measure-Object -Average).Average)
+        W "  Gateway $gw — avg latency: ${avg}ms  [PASS]"
+    } else { W "  Gateway $gw — UNREACHABLE  [FAIL]" }
+} else { W "  No default gateway found" }
+W ""
+
+# Section 5: Listening Ports
+W "--- LISTENING TCP PORTS ---"
+Get-NetTCPConnection -State Listen | Sort-Object LocalPort |
+    Select-Object -Unique LocalPort |
+    ForEach-Object { W ("  Port " + $_.LocalPort) }
+
+$output | Set-Content $logFile
+W "`nLog saved: $logFile"</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXERCISE 4: PYTHON DNS TOOL -->
+    <div class="exercise-card animate-in-delay-4">
+      <div class="exercise-header">
+        <div>
+          <div class="exercise-number">Exercise 04 · Python · Day 6</div>
+          <div class="exercise-title">Python DNS Lookup Tool</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+          <span class="badge badge-cyan">Python</span>
+          <div class="difficulty">
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot filled"></div>
+            <div class="diff-dot"></div>
+            <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);margin-left:6px;">Intermediate</span>
+          </div>
+        </div>
+      </div>
+      <div class="exercise-body">
+        <p>Build a Python command-line DNS lookup tool using only the standard library (<code style="font-family:var(--font-mono);color:var(--text-code)">socket</code>). It should accept a hostname or IP as an argument and return both forward and reverse lookup results.</p>
+
+        <h4>Usage</h4>
+        <div class="code-block" data-lang="bash">
+          <code>python dns_tool.py google.com
+python dns_tool.py 8.8.8.8
+python dns_tool.py --batch hosts.txt   # bonus: resolve a list</code>
+        </div>
+
+        <h4>Expected Output</h4>
+        <div class="code-block" data-lang="text">
+          <code>DNS Lookup Tool — Phase 1.2
+============================
+Query   : google.com
+Type    : Forward (A record)
+Results : 142.250.80.46, 142.250.80.78
+Reverse : lga34s34-in-f14.1e100.net
+Status  : RESOLVED
+============================</code>
+        </div>
+
+        <h4>Starter Code</h4>
+        <div class="code-block" data-lang="python">
+          <code># dns_tool.py — Phase 1.2 Exercise 04
+import socket
+import sys
+
+def forward_lookup(hostname):
+    """Return list of IPs for a hostname."""
+    # Hint: socket.getaddrinfo(hostname, None)
+    # Returns tuples — extract the IP from [4][0]
+    pass  # TODO
+
+def reverse_lookup(ip):
+    """Return hostname for an IP address."""
+    # Hint: socket.gethostbyaddr(ip) returns (hostname, aliases, ipaddrlist)
+    pass  # TODO
+
+def is_ip(s):
+    """Return True if s looks like an IPv4 address."""
+    # Hint: try socket.inet_aton(s) — if it doesn't raise, it's an IP
+    pass  # TODO
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python dns_tool.py <hostname_or_ip>")
+        sys.exit(1)
+
+    query = sys.argv[1]
+    # TODO: call the right function based on is_ip()
+    # TODO: print formatted output
+
+if __name__ == "__main__":
+    main()</code>
+        </div>
+
+        <div class="checklist-section">
+          <div class="tasks-list">
+            <div class="task-item" data-task-id="phase-1-2_task_16">
+              <div class="task-checkbox"></div>
+              <div>
+                <div class="task-label" style="font-size:0.88rem;font-weight:500;">Exercise 04 complete — dns_tool.py works for both hostname and IP inputs</div>
+                <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Saved to /python/phase-1/ in your GitHub repo</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solution-toggle">
+        <button class="solution-btn" onclick="toggleSolution(this)">
+          <span>🔓</span> Show Solution
+          <span class="arrow">▼</span>
+        </button>
+        <div class="solution-content">
+          <div class="code-block" data-lang="python">
+            <code># dns_tool.py — FULL SOLUTION
+import socket, sys
+
+def forward_lookup(hostname):
+    try:
+        results = socket.getaddrinfo(hostname, None)
+        ips = list(dict.fromkeys(r[4][0] for r in results if ':' not in r[4][0]))
+        return ips, None
+    except socket.gaierror as e:
+        return [], str(e)
+
+def reverse_lookup(ip):
+    try:
+        hostname, _, _ = socket.gethostbyaddr(ip)
+        return hostname, None
+    except socket.herror as e:
+        return None, str(e)
+
+def is_ip(s):
+    try:
+        socket.inet_aton(s)
+        return True
+    except socket.error:
+        return False
+
+def print_result(query, qtype, results, reverse, error):
+    print("\nDNS Lookup Tool — Phase 1.2")
+    print("=" * 36)
+    print(f"Query   : {query}")
+    print(f"Type    : {qtype}")
+    if error:
+        print(f"Error   : {error}")
+        print(f"Status  : FAILED")
+    else:
+        print(f"Results : {', '.join(results) if isinstance(results, list) else results}")
+        print(f"Reverse : {reverse or 'N/A'}")
+        print(f"Status  : RESOLVED")
+    print("=" * 36 + "\n")
+
+def main():
+    if len(sys.argv) < 2:
+        print("Usage: python dns_tool.py <hostname_or_ip>")
+        sys.exit(1)
+
+    query = sys.argv[1]
+    if is_ip(query):
+        hostname, err = reverse_lookup(query)
+        print_result(query, "Reverse (PTR)", [query], hostname, err)
+    else:
+        ips, err = forward_lookup(query)
+        rev = None
+        if ips:
+            rev, _ = reverse_lookup(ips[0])
+        print_result(query, "Forward (A record)", ips, rev, err)
+
+if __name__ == "__main__":
+    main()</code>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PHASE EXAM ─── -->
+    <div class="exam-section" id="exam">
+      <div class="exam-section-header">
+        <div style="font-size:2rem;">⚡</div>
+        <div>
+          <div style="font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:var(--amber);margin-bottom:4px;">Phase Exam · 1.2</div>
+          <h2 style="font-size:1.4rem;margin:0;">Network Triage — 3 Simulated Failures</h2>
+          <p style="color:var(--text-secondary);font-size:0.85rem;margin-top:4px;">Diagnose, document, and fix three real-world network scenarios in your lab</p>
+        </div>
+      </div>
+      <div class="exam-section-body">
+
+        <p style="color:var(--text-secondary);font-size:0.88rem;line-height:1.7;margin-bottom:24px;">
+          Set up each scenario below in your lab VMs, diagnose the fault using only CLI tools, fix it, and write a triage report for each.
+          Save your report as <code style="font-family:var(--font-mono);color:var(--amber)">network-triage-report.txt</code> in your repo.
+          Format each scenario with: <strong>Scenario → Symptom → Commands Run → Root Cause → Fix Applied → OSI Layer Affected</strong>.
+        </p>
+
+        <!-- SCENARIO A -->
+        <div class="scenario-box">
+          <div class="scenario-header">
+            <span class="scenario-letter">A</span>
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">The 169.254 Mystery</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Simulating DHCP failure on Windows</div>
+            </div>
+            <span class="badge badge-red" style="margin-left:auto;">Layer 3/Application</span>
+          </div>
+          <div class="scenario-body">
+            <p><strong style="color:var(--text-primary);">Scenario:</strong> Disable the DHCP client service on your Windows VM (<code style="font-family:var(--font-mono);color:var(--text-code)">Stop-Service -Name Dhcp</code>), then release and attempt to renew. The machine will fall back to an APIPA address.</p>
+            <p><strong style="color:var(--text-primary);">Your Task:</strong> Identify the 169.254 address, diagnose why DHCP failed, re-enable the service, and confirm a valid lease was obtained. Document every command.</p>
+            <div class="code-block" data-lang="powershell" style="margin-top:10px;">
+              <code># Setup: simulate the failure
+Stop-Service -Name Dhcp -Force
+ipconfig /release
+# Wait 30 seconds, then check...
+ipconfig /all
+# You should see 169.254.x.x — now diagnose and fix it</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENARIO B -->
+        <div class="scenario-box" style="margin-top:16px;">
+          <div class="scenario-header">
+            <span class="scenario-letter">B</span>
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">DNS Goes Dark</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Simulating DNS resolution failure</div>
+            </div>
+            <span class="badge badge-violet" style="margin-left:auto;">Layer 7/DNS</span>
+          </div>
+          <div class="scenario-body">
+            <p><strong style="color:var(--text-primary);">Scenario:</strong> Set your Windows VM's DNS to a non-existent IP (e.g. <code style="font-family:var(--font-mono);color:var(--text-code)">1.2.3.4</code>). Then try to browse or resolve names. Diagnose the failure and restore correct DNS.</p>
+            <p><strong style="color:var(--text-primary);">Your Task:</strong> Confirm IP connectivity still works (ping by IP), confirm DNS fails (nslookup), identify the broken DNS config, fix it, and flush the DNS cache.</p>
+            <div class="code-block" data-lang="powershell" style="margin-top:10px;">
+              <code># Setup: break DNS
+Set-DnsClientServerAddress -InterfaceIndex (Get-NetAdapter | Select-Object -First 1).ifIndex -ServerAddresses "1.2.3.4"
+
+# Diagnose
+ping 8.8.8.8           # should work (IP is fine)
+nslookup google.com    # should fail (DNS broken)
+
+# Now fix it and verify</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCENARIO C -->
+        <div class="scenario-box" style="margin-top:16px;">
+          <div class="scenario-header">
+            <span class="scenario-letter">C</span>
+            <div>
+              <div style="font-weight:600;font-size:0.9rem;">Ping by IP, Not by Name</div>
+              <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Classic name resolution gap</div>
+            </div>
+            <span class="badge badge-amber" style="margin-left:auto;">Layer 7/DNS</span>
+          </div>
+          <div class="scenario-body">
+            <p><strong style="color:var(--text-primary);">Scenario:</strong> You can ping your Ubuntu VM by IP but not by hostname. Diagnose why and fix the resolution path.</p>
+            <p><strong style="color:var(--text-primary);">Your Task:</strong> Use <code style="font-family:var(--font-mono);color:var(--text-code)">nslookup</code>, <code style="font-family:var(--font-mono);color:var(--text-code)">ping hostname</code>, and hosts file inspection to trace the issue. Add a static hosts entry as the fix, then document when a proper DNS record would be the production solution.</p>
+            <div class="code-block" data-lang="powershell" style="margin-top:10px;">
+              <code># Diagnose step by step
+ping 192.168.56.11          # works
+ping ubuntu-lab             # fails — why?
+nslookup ubuntu-lab         # check DNS
+# Inspect C:\Windows\System32\drivers\etc\hosts
+# Fix: add entry, test again, document findings</code>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:28px;">
+          <h3 style="font-size:1rem;margin-bottom:16px;color:var(--amber);">Exam Requirements — Check Off When Done</h3>
+          <div class="exam-requirement task-item" data-task-id="phase-1-2_exam_r1">
+            <span class="req-num">01</span>
+            <div class="req-text">Scenario A completed — DHCP failure reproduced, diagnosed, fixed, and documented</div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-2_exam_r2">
+            <span class="req-num">02</span>
+            <div class="req-text">Scenario B completed — DNS failure reproduced, correct DNS restored, cache flushed</div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-2_exam_r3">
+            <span class="req-num">03</span>
+            <div class="req-text">Scenario C completed — hostname resolution fixed via hosts file, production solution documented</div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-2_exam_r4">
+            <span class="req-num">04</span>
+            <div class="req-text">Each scenario identifies the correct OSI layer(s) involved in the failure</div>
+            <div class="req-done"></div>
+          </div>
+          <div class="exam-requirement task-item" data-task-id="phase-1-2_exam_r5">
+            <span class="req-num">05</span>
+            <div class="req-text"><code>network-triage-report.txt</code> committed to GitHub repo with all 3 scenarios documented</div>
+            <div class="req-done"></div>
+          </div>
+        </div>
+
+        <div class="task-item" data-task-id="phase-1-2_exam_final" style="margin-top:24px;border:1px solid rgba(246,173,85,0.3);background:rgba(246,173,85,0.05);border-radius:var(--radius-md);padding:16px;">
+          <div class="task-checkbox"></div>
+          <div>
+            <div class="task-label" style="font-size:0.9rem;font-weight:600;">✅ Phase 1.2 Exam Complete — all 3 scenarios documented and report committed</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:2px;">Mark done when your triage report is live on GitHub</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PHASE 1 COMPLETE BANNER -->
+    <div class="completion-banner" id="completion-banner" style="display:none;">
+      <div style="font-size:2.5rem;">🎓</div>
+      <div>
+        <h3>Phase 1 Complete — Foundation Built!</h3>
+        <p>Your lab is running, your tools are configured, and you can diagnose network issues at the command line. You're ready for Phase 2: Active Directory.</p>
+        <div style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap;">
+          <a href="../../index.html" class="btn btn-ghost">← Dashboard</a>
+          <span class="btn btn-primary" style="opacity:0.6;cursor:default;">Phase 2 — Coming Soon</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAV -->
+    <div style="display:flex;justify-content:space-between;padding-top:8px;gap:16px;">
+      <a href="index.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);" onmouseover="this.style.borderColor='var(--cyan)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">← Back</span>
+        <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Phase 1.2 Lesson</span>
+      </a>
+      <a href="../../index.html" style="display:flex;flex-direction:column;gap:4px;padding:16px 20px;border-radius:var(--radius-md);border:1px solid var(--border-dim);text-decoration:none;transition:var(--transition);text-align:right;margin-left:auto;" onmouseover="this.style.borderColor='var(--green)'" onmouseout="this.style.borderColor='var(--border-dim)'">
+        <span style="font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Back to →</span>
+        <span style="font-size:0.9rem;font-weight:600;color:var(--text-primary);">Dashboard</span>
+      </a>
+    </div>
+
+  </div>
+
+  <script src="../../assets/js/atlas.js"></script>
+  <script>
+    function toggleSolution(btn) {
+      btn.classList.toggle('open');
+      btn.nextElementSibling.classList.toggle('visible');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      function checkCompletion() {
+        const examTasks = ['phase-1-2_exam_r1','phase-1-2_exam_r2','phase-1-2_exam_r3','phase-1-2_exam_r4','phase-1-2_exam_r5','phase-1-2_exam_final'];
+        const exerciseTasks = ['phase-1-2_task_13','phase-1-2_task_14','phase-1-2_task_15','phase-1-2_task_16'];
+        const allIds = [...examTasks, ...exerciseTasks];
+        const allDone = allIds.every(id => ATLAS.isTaskDone(id));
+        const banner = document.getElementById('completion-banner');
+        if (banner) banner.style.display = allDone ? 'flex' : 'none';
+      }
+      checkCompletion();
+      document.querySelectorAll('[data-task-id]').forEach(el => {
+        el.addEventListener('click', () => setTimeout(checkCompletion, 100));
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phase 7.0 — Capstone — Mock Scenarios | TechSupport L1</title>
+  <link rel="stylesheet" href="../assets/css/global.css" />
+  <style>
+    body { padding-top: 60px; }
+    .coming-soon-wrap {
+      min-height: calc(100vh - 60px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .coming-soon-wrap::before {
+      content: '7.0';
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: clamp(8rem, 20vw, 18rem);
+      font-weight: 800;
+      color: var(--border-dim);
+      line-height: 1;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .coming-soon-content {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+    }
+    .phase-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--red);
+      background: rgba(99,179,237,0.08);
+      border: 1px solid var(--red);
+      padding: 6px 14px;
+      border-radius: 20px;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+    .coming-soon-content h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin-bottom: 16px;
+      line-height: 1.15;
+    }
+    .coming-soon-content p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.75;
+      margin-bottom: 32px;
+    }
+    .lock-icon {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+    .progress-hint {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      margin: 32px 0;
+      text-align: left;
+    }
+    .progress-hint h4 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .prereq-list {
+      list-style: none;
+      padding: 0;
+    }
+    .prereq-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-dim);
+    }
+    .prereq-list li:last-child { border-bottom: none; }
+    .prereq-list li::before {
+      content: '→';
+      color: var(--red);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body data-phase-id="phase-7-0">
+
+  <nav class="top-nav">
+    <div class="nav-logo"><div class="dot"></div>TECHSUPPORT::L1</div>
+    <ul class="nav-links">
+      <li><a href="../index.html">⌂ Dashboard</a></li>
+      <li><a href="../phase-6/index.html">← Phase 6.0</a></li>
+    </ul>
+    <a href="../index.html" class="btn btn-ghost" style="font-size:0.72rem;">View All Phases</a>
+  </nav>
+
+  <div class="coming-soon-wrap">
+    <div class="coming-soon-content animate-in">
+      <div class="lock-icon">🔒</div>
+      <div class="phase-badge">Phase 7.0 · Days 56–60</div>
+      <h1>Capstone — Mock Scenarios</h1>
+      <p>Five full simulated real-world support tickets. Diagnosis, fix, script, and written documentation for each.</p>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:24px;">
+        <span class="badge badge-amber">Capstone</span>
+            <span class="badge badge-red">Final Exam</span>
+      </div>
+
+      <div class="progress-hint">
+        <h4>Complete These First</h4>
+        <ul class="prereq-list">
+          <li>Phase 1.1 — Lab Setup & Tooling</li>
+          <li>Phase 1.2 — Networking Fundamentals</li>
+          <li>Phase 2.1 — AD Architecture</li>
+          <li>Phase 2.2 — User Management</li>
+        </ul>
+      </div>
+
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="../phase-6/index.html" class="btn btn-ghost">← Phase 6.0</a>
+        <a href="../index.html" class="btn btn-primary">Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/js/atlas.js"></script>
+</body>
+</html>
